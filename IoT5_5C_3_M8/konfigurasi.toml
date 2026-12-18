@@ -1,0 +1,24 @@
+[broker]
+host = "84aec46d41534b009368ec20fc74362c.s1.eu.hivemq.cloud"
+port = 8883
+tls = true
+client_id = "platform5c-kel3"
+keep_alive_s = 30
+
+[langganan]
+tenant = "a1-c3"
+
+[basisdata]
+berkas = "platform.db"
+
+[dasbor]
+alamat = "127.0.0.1:8765"
+
+[alarm]
+luring_tanpa_kabar_s = 90
+skor_rendah = 0.5
+heap_rendah_byte = 20000
+laju_tolak_maks = 0.10
+jendela_laju_menit = 5
+min_pesan_jendela = 10
+ota_mandek_s = 300
