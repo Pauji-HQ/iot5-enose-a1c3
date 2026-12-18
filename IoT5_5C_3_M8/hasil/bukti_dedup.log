@@ -1,0 +1,24 @@
+=== UJI DEDUPLIKASI T-MQTT-04 ===
+Topik: iot5/a1-c3/g01-b01/telemetry/inference
+Kirim unik seq=1 -> Diterima
+Kirim unik seq=2 -> Diterima
+Kirim unik seq=3 -> Diterima
+Kirim unik seq=4 -> Diterima
+Kirim unik seq=5 -> Diterima
+Kirim unik seq=6 -> Diterima
+Kirim unik seq=7 -> Diterima
+Kirim unik seq=8 -> Diterima
+Kirim unik seq=9 -> Diterima
+Kirim unik seq=10 -> Diterima
+Kirim ulang (simulasi QoS 1 retry) seq=1 -> Duplikat
+Kirim ulang (simulasi QoS 1 retry) seq=2 -> Duplikat
+Kirim ulang (simulasi QoS 1 retry) seq=3 -> Duplikat
+Kirim ulang (simulasi QoS 1 retry) seq=4 -> Duplikat
+Kirim ulang (simulasi QoS 1 retry) seq=5 -> Duplikat
+--- RINGKASAN BASIS DATA ---
+Total pengiriman masuk        : 15
+Pesan unik tersimpan (pesan)  : 10
+Baris telemetri_inferensi     : 10
+Penghitung diterima           : 10
+Penghitung duplikat           : 5
+STATUS                        : LULUS

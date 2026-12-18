@@ -1,0 +1,13 @@
+=== UJI KEAMANAN T-SEC-01 & T-SEC-02 ===
+Hasil sanitasi nilai.tex (versiPembangkit):
+\newcommand{\versiPembangkit}{test-sec \& \textbackslash{} \% \$ \_ \# \{ \} \$(whoami) \$(touch PWNED\_1) \textbackslash{}write18\{echo PWNED\} \textbackslash{}write18\{touch PWNED\_2\}}
+Jumlah error pdflatex (-no-shell-escape): 0
+Berkas bukti eksekusi shell (PWNED_1/PWNED_2): 0
+STATUS T-SEC-01 & T-SEC-02: LULUS
+
+=== UJI PEMINDAIAN KREDENSIAL T-SEC-04 ===
+Temuan pemindaian berkas kerja (di luar .gitignore):
+0 temuan
+Temuan pemindaian riwayat git commit:
+0 temuan
+STATUS T-SEC-04: LULUS

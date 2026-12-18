@@ -1,0 +1,18 @@
+{
+  "periode_awal": "2026-12-17",
+  "periode_akhir": "2026-12-18",
+  "waktu_bangkit": "2026-12-18T01:04:42Z",
+  "versi_pembangkit": "platform5c-0.2.0",
+  "jumlah_perangkat": 1,
+  "baris_dipakai": 3949,
+  "baris_dikecualikan": 0,
+  "pesan_diterima": 4159,
+  "pesan_ditolak": 0,
+  "pesan_duplikat": 5,
+  "laju_penolakan_persen": 0.0,
+  "latensi_median_ms": 0.772,
+  "latensi_p95_ms": 0.89,
+  "latensi_maks_ms": 2.042,
+  "kampanye_ota_berhasil": 1,
+  "kampanye_ota_rollback": 1
+}
