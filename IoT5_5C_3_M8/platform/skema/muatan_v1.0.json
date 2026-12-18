@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "muatan_v1.0",
+  "title": "Skema muatan MQTT v1.0 (kontrak_mqtt_v1.0.md, 5A Kel.1 - 5C Kel.3)",
+  "$defs": {
+    "umum": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "device_id",
+        "msg_id",
+        "ts",
+        "ts_sync",
+        "uptime_ms",
+        "fw_version",
+        "mode",
+        "synthetic"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,32}$"
+        },
+        "msg_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,32}-[0-9a-f]{8}-[0-9]{9}$"
+        },
+        "ts": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ts_sync": {
+          "type": "boolean"
+        },
+        "uptime_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fw_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][A-Za-z0-9.-]+)?$"
+        },
+        "mode": {
+          "enum": [
+            "replay",
+            "live"
+          ]
+        },
+        "synthetic": {
+          "type": "boolean"
+        }
+      }
+    },
+    "inference": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/umum"
+        },
+        {
+          "type": "object",
+          "required": [
+            "model_id",
+            "model_sha256",
+            "tugas",
+            "label",
+            "label_idx",
+            "skor",
+            "latensi_inferensi_us"
+          ],
+          "properties": {
+            "model_id": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "model_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tugas": {
+              "const": "klasifikasi"
+            },
+            "label": {
+              "enum": [
+                "eth-0.1",
+                "eth-0.3",
+                "eth-1",
+                "ace-0.1",
+                "ace-0.3",
+                "ace-1",
+                "ace-0.1-eth-0.1",
+                "ace-0.1-eth-0.3",
+                "ace-0.3-eth-0.1",
+                "ace-0.1-eth-1",
+                "ace-1-eth-0.1",
+                "air"
+              ]
+            },
+            "label_idx": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 11
+            },
+            "skor": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 12,
+              "maxItems": 12
+            },
+            "nilai": {
+              "type": "null"
+            },
+            "nilai_satuan": {
+              "type": "null"
+            },
+            "latensi_inferensi_us": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sumber_cuplikan": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^D1:[A-Za-z0-9._-]+:[A-Za-z0-9._-]+$"
+            },
+            "label_acuan": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "eth-0.1",
+                    "eth-0.3",
+                    "eth-1",
+                    "ace-0.1",
+                    "ace-0.3",
+                    "ace-1",
+                    "ace-0.1-eth-0.1",
+                    "ace-0.1-eth-0.3",
+                    "ace-0.3-eth-0.1",
+                    "ace-0.1-eth-1",
+                    "ace-1-eth-0.1",
+                    "air"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cuplikan_uji": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "health": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/umum"
+        },
+        {
+          "type": "object",
+          "required": [
+            "heap_bebas_byte",
+            "rssi_dbm",
+            "reconnect_count",
+            "publish_gagal_count",
+            "inferensi_count",
+            "reset_reason",
+            "slot_aktif"
+          ],
+          "properties": {
+            "heap_bebas_byte": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rssi_dbm": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "reconnect_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "publish_gagal_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inferensi_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reset_reason": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_]{1,40}$"
+            },
+            "slot_aktif": {
+              "enum": [
+                "factory",
+                "A",
+                "B",
+                "tidak_diketahui"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "state": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/umum"
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "alasan",
+            "slot_aktif"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "online",
+                "offline"
+              ]
+            },
+            "alasan": {
+              "enum": [
+                "boot",
+                "reconnect",
+                "shutdown",
+                "will"
+              ]
+            },
+            "slot_aktif": {
+              "enum": [
+                "factory",
+                "A",
+                "B",
+                "tidak_diketahui"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "raw": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/umum"
+        },
+        {
+          "type": "object",
+          "required": [
+            "kanal",
+            "nilai_adc",
+            "nilai_satuan"
+          ],
+          "properties": {
+            "kanal": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_]{1,16}$"
+              },
+              "minItems": 1
+            },
+            "nilai_adc": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "nilai_satuan": {
+              "const": "LSB"
+            }
+          }
+        }
+      ]
+    },
+    "alarm": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/umum"
+        },
+        {
+          "type": "object",
+          "required": [
+            "jenis",
+            "tingkat",
+            "nilai_pemicu",
+            "ambang",
+            "pesan"
+          ],
+          "properties": {
+            "jenis": {
+              "enum": [
+                "skor_rendah",
+                "heap_rendah",
+                "reconnect_berulang",
+                "inferensi_gagal"
+              ]
+            },
+            "tingkat": {
+              "enum": [
+                "info",
+                "peringatan",
+                "kritis"
+              ]
+            },
+            "nilai_pemicu": {
+              "type": "number"
+            },
+            "ambang": {
+              "type": "number"
+            },
+            "pesan": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9 .,:_-]*$"
+            }
+          }
+        }
+      ]
+    },
+    "ota_status": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "device_id",
+        "msg_id",
+        "campaign_id",
+        "state",
+        "chunk_diterima",
+        "chunk_total"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,32}$"
+        },
+        "msg_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,48}$"
+        },
+        "campaign_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,48}$"
+        },
+        "state": {
+          "enum": [
+            "IDLE",
+            "OFFERED",
+            "DOWNLOADING",
+            "VERIFYING",
+            "READY_TO_BOOT",
+            "REBOOTING",
+            "SELF_TEST",
+            "CONFIRMED",
+            "FAILED",
+            "ROLLED_BACK"
+          ]
+        },
+        "state_sebelumnya": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alasan": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_]*$"
+        },
+        "chunk_diterima": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chunk_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fw_version_berjalan": {
+          "type": "string"
+        },
+        "fw_version_sasaran": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
