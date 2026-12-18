@@ -1,0 +1,446 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{courier}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,longtable,array}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\listfigurename}{Daftar Gambar}
+\renewcommand{\listtablename}{Daftar Tabel}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\refname}{Daftar Pustaka}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible
+}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.6cm}
+{\Large\bfseries TUGAS TEKNOLOGI IoT\par}
+\vspace{0.6cm}
+{\large\bfseries SISTEM IoT TERINTEGRASI: PLATFORM CLOUD, OTA, DAN PELAPORAN OTOMATIS\par}
+\vspace{0.3cm}
+{\large\bfseries LAPORAN KELAS 5C: PLATFORM, DASBOR, DAN PELAPORAN\par}
+\vspace{0.6cm}
+{\normalsize\bfseries Dosen: Ahmad Radhy, S.Si., M.Si.\par}
+
+\vfill
+\includegraphics[width=4.8cm]{logo_its.png}
+\vfill
+
+{\normalsize
+\textbf{Kelompok 3}\\[0.3cm]
+Ilham Zain Muttaqin - 2042241003\\[0.15cm]
+Ahmad Fauzi Abdul Razzaq - 2042241017\par}
+
+\vfill
+{\normalsize\bfseries
+PRODI D4 TEKNOLOGI REKAYASA INSTRUMENTASI\\[0.1cm]
+DEPARTEMEN TEKNIK INSTRUMENTASI\\[0.1cm]
+FAKULTAS VOKASI\\[0.1cm]
+INSTITUT TEKNOLOGI SEPULUH NOPEMBER\\[0.1cm]
+2026\par}
+\end{titlepage}
+
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\section{Ringkasan}
+
+Platform sisi server (Kelas 5C, Kelompok 3) dibangun sebagai aplikasi desktop native berbasis bahasa pemrograman Rust (\texttt{eframe}/\texttt{egui} \cite{egui}), basis data tertanam \texttt{SQLite} mode \textit{Write-Ahead Logging} (WAL) \cite{sqlite}, klien MQTT \texttt{rumqttc} melalui TLS pada port 8883 ke HiveMQ Cloud \cite{mqtt5}, serta rantai pembangkitan laporan otomatis berbasis Python, \texttt{gnuplot} \cite{gnuplot}, dan \LaTeX{}. Sistem ini berpasangan dengan perangkat tepi ESP32-S3 (\path{device_id} \path{g01-b01}, \texttt{tenant} \path{a1-c3}) yang dikembangkan Kelas 5A Kelompok 1 untuk tugas klasifikasi 12 kelas gas dari himpunan data D1 (\textit{Gas Sensor Array Under Flow Modulation}) \cite{ziyatdinov2014uci,ziyatdinov2015bioinspired}.
+
+Seluruh pengujian integrasi ujung ke ujung (I1 sampai I6) telah dijalankan bersama Kelas 5A pada 18 Desember 2026 dan tercatat pada berkas berita acara di direktori \path{kontrak/}. Pada sesi telemetri kontinu I2 selama $\pm 35$ menit, seluruh 2.082 pesan \path{telemetry/inference} yang diterbitkan papan tersimpan utuh di basis data (selisih 0), sementara total seluruh topik tercatat 2.157 pesan diterima dan 0 penolakan skema (\path{hasil/penghitung_penerimaan.csv}). Pada sesi OTA I3 dan I4, server OTA berhasil mengirim biner \path{fw_1.0.1.bin} (1.256.704 byte, 1.228 potongan) hingga status \path{CONFIRMED}, serta memverifikasi mekanisme \textit{rollback} pada biner uji gagal \path{fw_1.0.2_gagal.bin} hingga kembali ke versi 1.0.1 slot A (\path{ROLLED_BACK}). Hingga akhir sesi uji ketahanan I6 (\path{hasil/stat.json}), platform mencatat total 4.159 pesan diterima, 0 pesan ditolak, 5 duplikat dibuang, 3.949 baris inferensi bersih, latensi inferensi median 0,772 ms, persentil ke-95 (p95) 0,890 ms, dan maksimum 2,042 ms.
+
+Keterbatasan utama yang ditemukan selama integrasi meliputi koneksi MQTT platform yang masih memakai sesi non-persisten sehingga 116 pesan inferensi hilang saat aplikasi 5C ditutup pada gangguan I6, penghitungan pesan \textit{retained} \path{state/online} sebagai duplikat saat klien berlangganan dua kali, serta uji perbandingan antarperangkat (\path{T-STA-03}) yang belum dapat dijalankan karena hanya tersedia satu unit papan fisik \path{g01-b01}.
+
+\section{Arsitektur Platform dan Kontrak Data}
+
+\subsection{Ruang Nama Topik dan Pemisahan Kredensial}
+
+Platform berlangganan ke broker HiveMQ Cloud (\path{84aec46d41534b009368ec20fc74362c.s1.eu.hivemq.cloud}, port 8883 TLS) menggunakan topik terstruktur sesuai \path{kontrak/kontrak_mqtt_v1.0.md}:
+\begin{itemize}[leftmargin=1.5em]
+  \item Langganan (QoS 1): \path{iot5/a1-c3/+/telemetry/}\texttt{\#}, \path{iot5/a1-c3/+/state/}\texttt{\#}, \path{iot5/a1-c3/+/event/}\texttt{\#}, \path{iot5/a1-c3/+/ota/status}, dan \path{iot5/a1-c3/+/ota/ack}.
+  \item Terbitan Server OTA (QoS 1): \path{iot5/a1-c3/{device_id}/ota/offer} dan \path{iot5/a1-c3/{device_id}/ota/chunk}.
+\end{itemize}
+
+Seluruh konfigurasi non-rahasia disimpan pada \path{konfigurasi.toml}, sedangkan kredensial MQTT (\path{mqtt_user} dan \path{mqtt_pass}) dibaca pada waktu jalan dari berkas lokal \path{rahasia.toml} (terdaftar pada \path{.gitignore}) atau variabel lingkungan \path{MQTT_USER} dan \path{MQTT_PASS} melalui modul \path{platform/src/config.rs}. Repositori hanya menyertakan templat kosong \path{rahasia.example.toml} sehingga tidak ada kata sandi, token, maupun kunci privat yang tertinggal di dalam arsip.
+
+\subsection{Validasi Skema, Surat Mati, dan Deduplikasi SQLite}
+
+Alur penerimaan data diimplementasikan pada \path{platform/src/validasi.rs} dan \path{platform/src/penerimaan.rs} sesuai aturan V1--V8 kontrak MQTT:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Batas ukuran (V6):} Muatan berukuran $> 4096$ byte atau kosong langsung ditolak sebelum penguraian JSON dengan alasan \path{terlalu_besar} atau \path{muatan_kosong}.
+  \item \textbf{Penguraian topik dan JSON (V1, V5):} Struktur topik harus memenuhi lima segmen \path{iot5/{tenant}/{device_id}/{kategori}/{subtopik}}. Muatan bukan objek JSON sah ditolak sebagai \path{json_tidak_sah}, sedangkan ketidaksesuaian \path{device_id} antara muatan dan topik ditolak sebagai \path{id_tidak_cocok}.
+  \item \textbf{Validasi skema deklaratif (V2--V4):} Setiap muatan divalidasi menggunakan crate \texttt{jsonschema} v0.66 terhadap berkas \path{platform/skema/muatan_v1.0.json}. Pelanggaran menghasilkan alasan terstruktur seperti \path{versi_tidak_dikenal}, \path{medan_hilang:<nama>}, \path{tipe_salah:<lokasi>}, atau \path{nilai_tidak_diizinkan:<lokasi>}.
+  \item \textbf{Penyimpanan surat mati:} Setiap muatan yang ditolak tidak dibuang diam-diam, melainkan disimpan utuh sebagai \texttt{BLOB} pada tabel \path{surat_mati} lengkap dengan waktu terima (\path{ts_terima}), topik asal, alasan penolakan, dan versi skema yang diharapkan, serta menaikkan kolom \texttt{ditolak} di tabel \path{penghitung_menit}.
+  \item \textbf{Deduplikasi tingkat basis data (V7):} Tabel \texttt{pesan} pada \path{platform/basisdata/skema.sql} mendefinisikan kunci primer komposit \path{PRIMARY KEY (device_id, msg_id)}. Saat pesan QoS 1 dikirim ulang dengan \path{msg_id} identik, pelanggaran batasan keunikan (\texttt{ConstraintViolation}) ditangkap oleh transaksi SQLite untuk membatalkan penyisipan ganda dan menaikkan penghitung \texttt{duplikat}.
+  \item \textbf{Penandaan integritas dan penyaringan \texttt{synthetic} (V8):} Medan \path{schema_version}, \texttt{mode}, dan \texttt{synthetic} disimpan apa adanya di seluruh tabel telemetri dan kejadian. Nilai di luar rentang wajar (misalnya ketidakcocokan \path{label_idx} atau latensi $> 1.000.000$ $\mu$s) tetap disimpan tetapi ditandai pada kolom \texttt{penanda} agar dapat disaring oleh kueri laporan akhir.
+\end{enumerate}
+
+\section{Metode dan Implementasi}
+
+\subsection{Arsitektur Konkurensi Antarmuka dan Latar Belakang}
+
+Aplikasi desktop pada \path{platform/src/main.rs} memisahkan utas antarmuka \texttt{egui} dari utas jaringan \path{platform/src/mqtt.rs} agar proses pembaruan layar tetap responsif pada laju penyegaran tinggi. Koneksi \texttt{SQLite} dibungkus dalam \texttt{Arc<Mutex<Connection>{}>} dengan \path{busy_timeout} 5 detik. Utas penerima MQTT memanggil \path{penerimaan::proses} dan \path{db::evaluasi_alarm_platform}, lalu mengirim sinyal \path{MqttUiEvent::DatabaseUpdated} melalui kanal \texttt{mpsc} serta memanggil \path{egui::Context::request_repaint()}.
+
+\subsection{Pemenuhan Butir Dasbor Pemantauan (D1--D6)}
+
+Antarmuka tab \textbf{Monitoring Dasbor} memenuhi enam kebutuhan pemantauan operasional pada Bagian 11.4 panduan:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{D1 (Tiga keadaan perangkat):} Tabel perangkat membedakan \texttt{Online}, \texttt{Offline (Shutdown)} jika \path{alasan_status="shutdown"}, dan \texttt{Hilang Kontak} jika \path{alasan_status="will"} atau selisih waktu diam melebihi ambang \path{luring_tanpa_kabar_s = 90} detik.
+  \item \textbf{D2 (Versi firmware dari telemetri):} Kolom versi firmware, slot aktif, dan mode pada tabel \texttt{perangkat} diperbarui secara otomatis dari muatan telemetri yang masuk, bukan dari riwayat unggahan biner OTA.
+  \item \textbf{D3 (Deret waktu inferensi 12 kelas):} Menggunakan \path{egui_plot} untuk memvisualisasikan deret waktu \textit{confidence score} (\%) dan latensi inferensi (ms) dari 120 inferensi terakhir, disertai distribusi frekuensi 12 kelas D1 dan kotak centang penyaring \texttt{synthetic=true}.
+  \item \textbf{D4 (Kemajuan kampanye OTA):} Menampilkan status mesin keadaan perangkat, ID kampanye, bilah kemajuan \path{chunk_diterima/chunk_total}, durasi pada keadaan saat ini, serta penanda \texttt{MANDEK} jika melebihi \path{ota_mandek_s = 300} detik.
+  \item \textbf{D5 (Kesehatan penerimaan):} Menampilkan akumulasi dan laju per menit pesan diterima, ditolak (surat mati), duplikat dibuang, laju penolakan pada jendela 5 menit, serta inspektor tabel \path{surat_mati}.
+  \item \textbf{D6 (Daftar alarm aktif dan riwayat):} Menampilkan alarm dari perangkat (\path{event/alarm}) maupun evaluasi otomatis platform (\path{hilang_kontak}, \path{skor_rendah}, \path{heap_rendah}, \path{laju_tolak_tinggi}, dan \path{ota_mandek}).
+\end{itemize}
+
+\subsection{Implementasi Server OTA}
+
+Server OTA pada \path{platform/src/ota.rs} menyediakan pemilih berkas \texttt{.bin} melalui \path{rfd::FileDialog}. Setelah berkas dipilih, server menghitung ringkasan \texttt{SHA-256} biner utuh menggunakan crate \texttt{sha2}. Saat tombol \textbf{Flash Firmware} ditekan:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Metadata kampanye dicatat ke \path{hasil/registri_firmware.csv}.
+  \item Manifes JSON (\path{schema_version}, \path{campaign_id}, \path{fw_version}, \path{fw_version_code}, \path{fw_sha256}, \path{fw_size_byte}, \path{chunk_size_byte=1024}, \path{chunk_count}, \path{chunk_encoding="base64"}, \path{min_fw_version_code}, \path{allow_downgrade}, \path{timeout_unduh_s}, dan \path{timeout_self_test_s}) diterbitkan ke topik \path{ota/offer}.
+  \item Biner dipotong per 1.024 byte, disandikan ke \texttt{base64}, dihitung \path{chunk_sha256} tiap potongan, dan dikirim ke \path{ota/chunk} dengan pengendalian laju (\textit{rate limit} atau menunggu \path{ota/ack} tiap potongan).
+  \item Utas MQTT meneruskan pesan \path{ota/status} ke basis data \path{ota_kemajuan} untuk memperbarui pelacak 10 keadaan mesin klien (\path{IDLE}, \path{OFFERED}, \path{DOWNLOADING}, \path{VERIFYING}, \path{READY_TO_BOOT}, \path{REBOOTING}, \path{SELF_TEST}, \path{CONFIRMED}, \path{FAILED}, \path{ROLLED_BACK}).
+\end{enumerate}
+
+\subsection{Alur Pembangkitan Laporan Otomatis}
+
+Skrip \path{laporan_otomatis/jalankan.sh} mengeksekusi keseluruhan rantai laporan dengan satu perintah berdasarkan parameter rentang tanggal UTC (\texttt{<awal>} \texttt{<akhir>}):
+\begin{enumerate}[leftmargin=1.5em]
+  \item \path{tools/agregasi.py} mengekstrak data dari \path{platform.db} (menyaring \texttt{synthetic = 0} dan kolom \texttt{penanda} kosong) menjadi berkas kolom angka \path{dat/penerimaan.dat}, \path{dat/latensi_cdf.dat}, \path{dat/inferensi_kelas.dat}, dan \path{dat/ota_timeline.dat}.
+  \item \path{tools/statistik.py} menghitung statistik ringkas (tanpa menyertakan cap waktu pembangkitan di dalamnya agar hash tetap stabil) ke \path{hasil/stat.json} beserta berkas \path{hasil/stat.json.sha256}.
+  \item \texttt{gnuplot} merender setiap berkas \path{gnuplot/*.gp} menjadi grafik vektor PDF di \path{gbr/*.pdf}.
+  \item \path{tools/bangkit_nilai.py} menyandikan karakter khusus \LaTeX{} dalam satu lintasan dan mengekspor makro \texttt{\textbackslash newcommand} ke \path{nilai.tex}.
+  \item \texttt{pdflatex} dikompilasi dua kali dalam direktori sementara \texttt{mktemp -d} dengan opsi \texttt{-no-shell-escape} dan batas waktu \texttt{timeout 120}, lalu menyalin keluaran menjadi \path{hasil/laporan_YYYYMMDD.pdf} beserta hash SHA-256-nya.
+\end{enumerate}
+
+\section{Hasil dan Pembahasan}
+
+\subsection{Metrik Penerimaan dan Kelatenan Inferensi}
+
+Berdasarkan keluaran nyata \path{hasil/stat.json} (dibangkitkan 18 Desember 2026 pukul 01:04:42 UTC) yang mencakup seluruh sesi integrasi I1--I6 pada periode 17--18 Desember 2026 UTC, ringkasan kinerja penerimaan dan inferensi ditunjukkan pada Tabel \ref{tbl:ringkasan_stat}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Ringkasan metrik platform 5C dari periode integrasi 17--18 Desember 2026 UTC (sumber: \protect\path{hasil/stat.json}).}
+\label{tbl:ringkasan_stat}
+\begin{tabularx}{0.95\textwidth}{@{} >{\raggedright\arraybackslash}X r >{\raggedright\arraybackslash}p{4.8cm} @{}}
+\toprule
+Besaran & Nilai & Sumber Berkas \\
+\midrule
+Jumlah perangkat terdaftar & 1 & \path{hasil/stat.json} \\
+Total pesan diterima (semua topik) & 4.159 & \path{hasil/penghitung_penerimaan.csv} \\
+Total pesan ditolak (surat mati) & 0 & \path{hasil/stat.json} \\
+Laju penolakan skema & 0,00 \% & \path{hasil/stat.json} \\
+Total duplikat dibuang & 5 & \path{hasil/penghitung_penerimaan.csv} \\
+Baris inferensi masuk perhitungan & 3.949 & \path{hasil/stat.json} \\
+Baris dikecualikan (\texttt{synthetic}/penanda) & 0 & \path{hasil/stat.json} \\
+Latensi inferensi median & 0,772 ms & \path{dok/dat/latensi_cdf.dat} \\
+Latensi inferensi persentil ke-95 (p95) & 0,890 ms & \path{dok/dat/latensi_cdf.dat} \\
+Latensi inferensi maksimum & 2,042 ms & \path{dok/dat/latensi_cdf.dat} \\
+Kampanye OTA terkonfirmasi / rollback & 1 / 1 & \path{hasil/registri_firmware.csv} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Pada sesi telemetri kontinu I2, seluruh 2.082 pesan inferensi yang diterbitkan papan \path{g01-b01} tersimpan lengkap di SQLite (0 hilang), dan distribusi ke-12 kelas gas D1 cocok antara log serial 5A dan basis data 5C (tertinggi pada kelas \texttt{air} sebanyak 288 sampel dan terendah pada \path{ace-0.1-eth-1} sebanyak 36 sampel). Sebanyak 5 pesan duplikat selama keseluruhan sesi I2--I6 berasal dari pengiriman ulang pesan \textit{retained} \path{state/online} ketika platform berlangganan dua kali saat inisialisasi dan \texttt{CONNACK}; seluruh duplikat berhasil ditahan oleh kunci primer \path{(device_id, msg_id)} tanpa menduplikasi baris kejadian.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/penerimaan.pdf}
+\caption[Kesehatan penerimaan pesan per menit]{Kesehatan penerimaan pesan per menit selama periode integrasi 17--18 Desember 2026 UTC. Sumber data: \protect\path{dat/penerimaan.dat}; skrip: \protect\path{gnuplot/penerimaan.gp}.}
+\label{gbr:penerimaan}
+\end{figure}
+
+Gambar \ref{gbr:penerimaan} memperlihatkan laju penerimaan stabil di kisaran 61--62 pesan/menit selama periode akuisisi normal (60 inferensi/menit ditambah 2 pesan \textit{health}/menit), turun menjadi 1--2 pesan/menit saat berlangsungnya pengunduhan OTA I3--I4, serta penurunan sementara akibat tiga gangguan terencana pada sesi I6.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/latensi_cdf.pdf}
+\caption[Distribusi kumulatif waktu inferensi]{Distribusi kumulatif (CDF) waktu inferensi pada papan ESP32-S3 dari 3.949 sampel bersih. Sumber data: \protect\path{dat/latensi_cdf.dat}; skrip: \protect\path{gnuplot/latensi_cdf.gp}.}
+\label{gbr:latensi}
+\end{figure}
+
+Gambar \ref{gbr:latensi} menunjukkan distribusi kumulatif latensi inferensi yang sangat rapat: 95\% proses inferensi selesai di bawah 0,890 ms (median 0,772 ms) dengan ekor maksimum 2,042 ms, jauh di bawah batas laju penerbitan 1.000 ms (1 Hz).
+
+\subsection{Kampanye Pembaruan OTA dan Uji Ketahanan}
+
+Dua kampanye OTA dijalankan secara berurutan pada sesi I3 dan I4 sebagaimana dirangkum dalam Tabel \ref{tbl:ota_hasil} dan divisualisasikan pada Gambar \ref{gbr:ota_timeline}. Karena pengiriman dikonfigurasi menunggu \path{ota/ack} pada tiap potongan berukuran 1.024 byte melalui broker jarak jauh HiveMQ Cloud (jeda bolak-balik $\pm 0,6$--$0,8$ detik per potongan), total waktu unduh 1.228 potongan berkisar antara 13 hingga 17 menit sehingga nilai \path{timeout_unduh_s} dinaikkan menjadi 1.800 detik.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Riwayat kampanye OTA pada perangkat \protect\path{g01-b01} (sumber: \protect\path{hasil/registri_firmware.csv} dan \protect\path{kontrak/berita_acara_integrasi_I3_I4.md}).}
+\label{tbl:ota_hasil}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X r r >{\raggedright\arraybackslash}p{2.7cm} @{}}
+\toprule
+Campaign ID & Berkas & Versi & Ukuran (B) & Potongan & Status Akhir \\
+\midrule
+\path{ota-20261217-230939} & \path{fw_1.0.1.bin} & 1.0.0 $\rightarrow$ 1.0.1 & 1.256.704 & 1.228 & \path{CONFIRMED} (slot A) \\
+\path{ota-20261217-232753} & \path{fw_1.0.2_gagal.bin} & 1.0.1 $\rightarrow$ 1.0.2 & 1.256.752 & 1.228 & \path{ROLLED_BACK} (ke 1.0.1) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/ota_timeline.pdf}
+\caption[Diagram waktu kampanye OTA]{Diagram waktu transisi keadaan dua kampanye OTA pada perangkat \protect\path{g01-b01}. Sumber data: \protect\path{dat/ota_timeline.dat}; skrip: \protect\path{gnuplot/ota_timeline.gp}.}
+\label{gbr:ota_timeline}
+\end{figure}
+
+Pada uji ketahanan I6 (total 695 inferensi dikirim papan sebelum kabel dicabut), pemutusan hotspot (Gangguan 1) berhasil dipulihkan otomatis oleh papan dalam waktu $< 1$ menit. Saat kabel USB dicabut paksa (Gangguan 3), pesan wasiat dari broker memicu status \textbf{Hilang Kontak} pada dasbor dalam $\pm 90$--100 detik. Pada Gangguan 2 (penutupan aplikasi platform 5C selama $\pm 1$ menit sebagai pengganti penghentian broker HiveMQ Cloud), 116 pesan inferensi yang terbit selama aplikasi tertutup tidak diterima setelah aplikasi dibuka kembali karena klien MQTT platform tidak menggunakan sesi persisten.
+
+\section{Pengujian dan Bukti}
+
+Pengujian mandiri Kelas 5C (\path{T-ING-01} sampai \path{T-SEC-04}) dijalankan terhadap logika program aktual menggunakan basis data uji sementara (\path{platform/src/bin/uji_5c.rs} dan \path{uji_5c.sh}) agar \path{platform.db} hasil integrasi tetap bersih:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Validasi skema (\path{T-ING-01} s.d. \path{T-ING-05}):} Kelima kasus muatan cacat berhasil ditolak dan tersimpan utuh di tabel \path{surat_mati} dengan alasan \path{json_tidak_sah}, \path{versi_tidak_dikenal}, \path{medan_hilang:msg_id}, \path{id_tidak_cocok}, dan \path{terlalu_besar} (\path{hasil/surat_mati_contoh.csv}).
+  \item \textbf{Deduplikasi QoS 1 (\path{T-MQTT-04}):} Dari 15 pengiriman masuk (10 unik dan 5 pengiriman ulang dengan \path{msg_id} sama), basis data tepat menyimpan 10 baris pada tabel \texttt{pesan} dan \path{telemetri_inferensi} dengan penghitung \texttt{duplikat = 5} (\path{hasil/bukti_dedup.log}).
+  \item \textbf{Keamanan templat dan kredensial (\path{T-SEC-01}, \path{T-SEC-02}, \path{T-SEC-04}):} Muatan uji berisi karakter \texttt{\& \textbackslash{} \% \$ \_ \# \{ \}} serta pola perintah \texttt{\$(whoami)}, \texttt{\$(touch PWNED\_1)}, dan \texttt{\textbackslash{}write18\{echo PWNED\}} berhasil disandikan menjadi teks aman oleh \path{bangkit_nilai.py}, dikompilasi oleh \texttt{pdflatex -no-shell-escape} dengan 0 error, tanpa eksekusi perintah shell. Pemindaian berkas kerja dan riwayat \textit{git commit} mencatat 0 temuan kredensial (\path{hasil/bukti_keamanan.log}).
+  \item \textbf{Reproduktibilitas (\path{T-REP-02}):} Dua eksekusi berurutan \path{jalankan.sh} pada periode \texttt{2026-12-17 .. 2026-12-18} menghasilkan hash SHA-256 \path{stat.json} yang identik: \path{d8aa3abcdd13175f22438edb6ef67bfdd6619584ad7dbf66238a249ae784d721} (\path{hasil/bukti_reprod.log}).
+\end{itemize}
+
+Rincian lengkap status dan berkas bukti pengujian Kelas 5C (Tabel C.2) serta uji integrasi I1--I6 (Tabel C.3) disajikan pada Lampiran \ref{lamp:matriks}.
+
+\section{Keterbatasan dan Butir Belum Selesai}
+
+Beberapa keterbatasan sistem dan butir pengujian yang belum diselesaikan dicatat secara terbuka sebagai berikut:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Sesi MQTT non-persisten:} Klien platform memakai \path{client_id} dinamis dengan akhiran stempel waktu (\path{platform/src/mqtt.rs}), sehingga broker tidak menyimpan pesan QoS 1 ketika aplikasi platform ditutup. Hal ini menyebabkan hilangnya 116 pesan inferensi pada Gangguan 2 uji I6. Perbaikan yang diperlukan adalah menetapkan \path{client_id} statis dan \path{clean_session = false}.
+  \item \textbf{Penghitungan duplikat pesan \textit{retained}:} Karena pemanggilan \path{subscribe_all} dilakukan dua kali (sebelum loop koneksi dan saat paket \texttt{CONNACK} diterima), pesan \textit{retained} \path{state/online} diterima dua kali saat aplikasi terhubung sehingga tercatat sebagai 1 duplikat di awal sesi I2, I3, dan I6.
+  \item \textbf{Uji perbandingan antarperangkat (\path{T-STA-03}):} \textbf{[PERLU VERIFIKASI]} Pengujian hipotesis perbedaan sebaran hasil inferensi antarperangkat berstatus \texttt{BELUM} karena pada sesi integrasi hanya tersedia satu unit perangkat keras ESP32-S3 (\path{g01-b01}). Verifikasi membutuhkan minimal dua perangkat fisik dengan firmware identik.
+  \item \textbf{Penghentian broker pada I6:} \textbf{[PERLU VERIFIKASI]} Pengujian penghentian broker pada I6 diganti dengan penghentian aplikasi platform 5C karena HiveMQ Cloud Serverless merupakan layanan terkelola yang tidak dapat dimatikan oleh pengguna.
+  \item \textbf{Skenario OTA tambahan di papan 5A:} Skenario \path{T-OTA-02} (hash salah), \path{T-OTA-03} (unduhan terputus), dan \path{T-OTA-05} (gagal \textit{boot} dengan \textit{watchdog}) belum diujikan langsung pada perangkat keras 5A pada sesi integrasi I3--I4.
+\end{enumerate}
+
+\section{Pernyataan Integritas}
+
+Kami yang bertanda tangan di bawah ini menyatakan dengan sebenar-benarnya bahwa:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Pembagian kerja sebenarnya:} Ilham Zain Muttaqin (2042241003) bertanggung jawab atas skema basis data \texttt{SQLite}, modul penerimaan dan validasi \texttt{jsonschema}, deduplikasi, implementasi klien/worker MQTT TLS, serta logika server OTA; Ahmad Fauzi Abdul Razzaq (2042241017) bertanggung jawab atas antarmuka dasbor \texttt{egui} (butir D1--D6 dan tab Firmware OTA), skrip laporan otomatis (\path{agregasi.py}, \path{statistik.py}, \path{bangkit_nilai.py}, \texttt{gnuplot}, \LaTeX{}), penyusunan skrip pengujian mandiri \path{uji_5c}, serta dokumentasi berita acara dan laporan akhir.
+  \item \textbf{Keterlacakan angka:} Seluruh angka kinerja dan pengujian pada laporan ini berasal dari eksekusi nyata sistem dan pengujian yang tercatat pada berkas sumber di direktori \path{hasil/}, \path{dok/dat/}, dan \path{kontrak/}, tanpa angka karangan.
+  \item \textbf{Butir yang belum selesai:} Seluruh pekerjaan yang belum selesai beserta alasannya (sesi non-persisten MQTT, duplikasi langganan awal, dan uji \path{T-STA-03}) telah dicatat secara jujur pada Bab 6 dan Lampiran B.
+  \item \textbf{Daftar pernyataan bertanda [PERLU VERIFIKASI]:} Uji antarperangkat \path{T-STA-03} (keterbatasan jumlah perangkat fisik) dan skenario penghentian broker langsung pada I6 (keterbatasan layanan terkelola HiveMQ Cloud) telah dicantumkan beserta alasannya.
+  \item \textbf{Bebas kredensial:} Arsip penyerahan dan riwayat \textit{commit} tidak memuat kredensial, kata sandi, token, maupun kunci privat; pemindaian otomatis tercatat bersih pada \path{hasil/bukti_keamanan.log}.
+\end{enumerate}
+
+\vspace{0.5cm}
+\begin{table}[H]
+\centering
+\begin{tabularx}{0.92\textwidth}{@{} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\toprule
+Ilham Zain Muttaqin (NRP 2042241003) & Ahmad Fauzi Abdul Razzaq (NRP 2042241017) \\
+\midrule
+\includegraphics[height=1.6cm]{ttd/ttd_ilham_zain_muttaqin.png} &
+\includegraphics[height=1.6cm]{ttd/ttd_ahmad_fauzi_abdul_razzaq.png} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{referensi}
+
+\newpage
+\appendix
+
+\section{Berita Acara Integrasi I1 sampai I6}
+\label{lamp:berita_acara}
+
+\subsection{I1 -- Pemeriksaan Silang Kontrak}
+
+Dilaksanakan pada Jumat, 18 Desember 2026 pukul $\pm 04.45$--$05.00$ WIB (pesan pertama diterima $\pm 04.59$ WIB) antara Kelas 5A Kelompok 1 dan Kelas 5C Kelompok 3 menggunakan broker HiveMQ Cloud TLS port 8883 (\texttt{tenant} \path{a1-c3}, perangkat \path{g01-b01}).
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Kesamaan kontrak:} Hash SHA-256 berkas \path{kontrak_mqtt_v1.0.md} (\path{a9e381dfdc8dbc3965c697f361a8d8d9f0216cba07bec05fd41b2eec8c037359}) dan \path{kontrak_ota_v1.0.md} (\path{91fc5e8ed188fa356046b049e684d058426d99ab2f2e57c7d9430e3417be7344}) diverifikasi identik di kedua sisi (\path{gbr_bukti/I1_hash_kontrak_5C.jpg}).
+  \item \textbf{Penguraian pesan contoh:} Pesan \path{state/online}, \path{telemetry/inference}, dan \path{telemetry/health} langsung diurai tanpa penolakan di \path{surat_mati}.
+  \item \textbf{Penyelesaian perbedaan tafsir:} Ditetapkan \path{telemetry/inference} menggunakan QoS 1 dan pemisahan akun kredensial (\path{hardware_side} untuk 5A, \path{software_side} untuk 5C). Status: \textbf{LULUS}.
+\end{itemize}
+
+\subsection{I2 -- Telemetri Kontinu $\geq$ 30 Menit}
+
+Dilaksanakan pada Jumat, 18 Desember 2026 pukul 04.58--05.33 WIB ($\pm 35$ menit, jam laptop 5A; jam laptop 5C lebih cepat $\pm 3$ menit) dengan firmware 1.0.1 slot A mode \texttt{replay}.
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Jumlah pesan:} 2.082 pesan \path{telemetry/inference} terbit (5A) = 2.082 tersimpan (5C), selisih 0. Total seluruh topik 2.157 pesan diterima (\path{hasil/penghitung_penerimaan.csv}), 0 ditolak, 1 duplikat (\textit{retained} \path{state/online} akibat langganan ganda saat sambung).
+  \item \textbf{Rincian 75 pesan non-inferensi:} 1 \path{state/online} \textit{retained} sesi sebelumnya, 1 \path{state/online} online, $\pm 72$ \path{telemetry/health} (per 30 detik), dan 1 pesan wasiat offline.
+  \item \textbf{Distribusi 12 kelas (identik 5A dan 5C):} \path{eth-0.1} (215), \path{eth-0.3} (180), \path{eth-1} (251), \path{ace-0.1} (216), \path{ace-0.3} (179), \path{ace-1} (107), \path{ace-0.1-eth-0.1} (179), \path{ace-0.1-eth-0.3} (144), \path{ace-0.3-eth-0.1} (216), \path{ace-0.1-eth-1} (36), \path{ace-1-eth-0.1} (71), dan \texttt{air} (288). Status: \textbf{LULUS}.
+\end{itemize}
+
+\subsection{I3 dan I4 -- Kampanye Pembaruan OTA dan Rollback}
+
+Dilaksanakan pada Jumat, 18 Desember 2026 mulai pukul 06.09 WIB (I3: \path{ota-20261217-230939}) dan 06.27 WIB (I4: \path{ota-20261217-232753}) dengan ukuran potongan 1.024 byte base64, mode tunggu \path{ota/ack}, batas unduh 1.800 detik, dan uji mandiri 120 detik.
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{I3 (1.0.0 $\rightarrow$ 1.0.1):} Biner \path{fw_1.0.1.bin} (1.256.704 B, 1.228 potongan, SHA-256 \path{e1091c6595a8e454728c98be280f8e4cde06331bdd7c5775b0c27ee0f1251656}) melewati keadaan \path{IDLE} $\rightarrow$ \path{OFFERED} $\rightarrow$ \path{DOWNLOADING} $\rightarrow$ \path{VERIFYING} $\rightarrow$ \path{READY_TO_BOOT} $\rightarrow$ \path{REBOOTING} $\rightarrow$ \path{SELF_TEST} $\rightarrow$ \path{CONFIRMED} (1.228/1.228, \texttt{seq=1227}, slot A FW 1.0.1). Status: \textbf{LULUS}.
+  \item \textbf{I4 (1.0.1 $\rightarrow$ 1.0.2 gagal uji mandiri):} Biner \path{fw_1.0.2_gagal.bin} (1.256.752 B, 1.228 potongan, SHA-256 \path{d8312a73c7439a0d1408899530b9df71c6c0ef3144c1c3c60ed1914113bec66d}) gagal pada uji mandiri di slot B dengan alasan \path{uji_mandiri_dipaksa_gagal}, menandai slot B tidak sah, melakukan \textit{restart} ke slot A FW 1.0.1, dan melaporkan \path{ROLLED_BACK}. Status: \textbf{LULUS}.
+\end{itemize}
+
+\subsection{I5 -- Laporan PDF Otomatis atas Data Nyata}
+
+Rantai \path{laporan_otomatis/jalankan.sh} dijalankan untuk periode 17--18 Desember 2026 UTC (dibangkitkan 2026-12-17T23:45:10Z). Angka PDF (\path{hasil/laporan_20261217.pdf}) cocok seluruhnya dengan hitungan manual atas berkas \texttt{.dat}: 3.361 diterima, 0 ditolak, 2 duplikat, 3.190 baris inferensi, median 0,772 ms, p95 0,885 ms, maks 2,042 ms, serta 1 OTA \path{CONFIRMED} dan 1 \path{ROLLED_BACK}. Status: \textbf{LULUS}.
+
+\subsection{I6 -- Uji Ketahanan dan Pemulihan}
+
+Dilaksanakan pada Jumat, 18 Desember 2026 pukul 07.37--07.57 WIB menggunakan firmware \path{fw_1.0.3.bin} (1.256.672 B, SHA-256 \path{8b83b4ce12850ebb1538d36f64979aca82660ce90783134786499dde748d3d85}):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Gangguan 1 (jaringan diputus, 07.42--07.43):} Tanpa data $\pm 80$ detik, pulih otomatis $< 1$ menit setelah hotspot menyala tanpa restart.
+  \item \textbf{Gangguan 2 (platform 5C dihentikan, 07.46--07.47):} Sebagai pengganti broker HiveMQ Cloud, aplikasi 5C ditutup $\pm 1$ menit; tercatat 116 inferensi hilang (695 terbit sebelum dicabut $-$ 579 tersimpan) karena sesi MQTT non-persisten, serta 2 duplikat pesan \textit{retained} di menit 07.48.
+  \item \textbf{Gangguan 3 (papan dimatikan paksa, 07.50--07.52):} Dasbor 5C menampilkan \textbf{Hilang Kontak} setelah $\pm 90$--100 detik (pesan will). Saat dicolok kembali, papan mengalami 15 kali \path{BROWNOUT_RST} sebelum \path{POWERON} dan pulih pada $\pm 07.54$.
+  \item \textbf{Laporan pasca-I6:} \path{hasil/laporan_20261218.pdf} mencatat 4.159 diterima, 0 ditolak, 5 duplikat, 3.949 inferensi, median 0,772 ms, p95 0,890 ms, dan maks 2,042 ms. Status: \textbf{LULUS dengan catatan}.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Lembar pengesahan berita acara integrasi I1--I6 oleh perwakilan Kelas 5A dan Kelas 5C.}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\toprule
+Perwakilan Kelas 5A (Kelompok 1) & Perwakilan Kelas 5C (Kelompok 3) \\
+\midrule
+Revi Azizu Rohman (2042241029) & Ilham Zain Muttaqin (2042241003) \\
+\includegraphics[height=1.3cm]{ttd/ttd_revi_azizu_rohman.png} &
+\includegraphics[height=1.3cm]{ttd/ttd_ilham_zain_muttaqin.png} \\
+\midrule
+Ahmadin Fatkhurahman (2042241015) & Ahmad Fauzi Abdul Razzaq (2042241017) \\
+\includegraphics[height=1.3cm]{ttd/ttd_ahmadin_fatkhurahman.png} &
+\includegraphics[height=1.3cm]{ttd/ttd_ahmad_fauzi_abdul_razzaq.png} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Matriks Pengujian Terisi}
+\label{lamp:matriks}
+
+\begingroup
+\footnotesize
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{1.5cm} @{}}
+\caption{Matriks pengujian Kelas 5C (Tabel C.2).}\label{tbl:matriks_5c}\\
+\toprule
+\textbf{Kode} & \textbf{Yang Diuji} & \textbf{Berkas Bukti} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kode} & \textbf{Yang Diuji} & \textbf{Berkas Bukti} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\path{T-ING-01} & Muatan bukan JSON ditolak dengan alasan \path{json_tidak_sah} & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+\path{T-ING-02} & Versi skema tidak dikenal ditolak dan tercatat & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+\path{T-ING-03} & Medan wajib hilang ditolak dengan nama medannya & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+\path{T-ING-04} & \path{device_id} muatan berbeda dari topik ditolak & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+\path{T-ING-05} & Muatan $> 4096$ byte ditolak tanpa diproses sebagian & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+\path{T-MQTT-04} & Deduplikasi QoS 1: 10 tersimpan dari 15 kiriman (5 duplikat) & \path{hasil/bukti_dedup.log} & LULUS \\
+\path{T-DB-01} & Batasan keunikan di basis data (\texttt{PRIMARY KEY}) & \path{platform/basisdata/skema.sql} & LULUS \\
+\path{T-DB-02} & Medan \texttt{mode} dan \texttt{synthetic} tersimpan dan disaring & \path{laporan_otomatis/tools/agregasi.py}\newline\path{hasil/stat.json} & LULUS \\
+\path{T-DB-03} & Kueri agregasi berjendela waktu berjalan & \path{laporan_otomatis/query/ringkasan.sql}\newline\path{hasil/stat.json} & LULUS \\
+\path{T-DSH-01} & Tiga keadaan perangkat: online, shutdown, hilang kontak & \path{dok/gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg} & LULUS \\
+\path{T-DSH-02} & Versi firmware dasbor berasal dari telemetri & \path{dok/gbr_bukti/I3_dasbor_5C_v101.png} & LULUS \\
+\path{T-DSH-03} & Kemajuan OTA per perangkat tampil & \path{dok/gbr_bukti/I3_ota_5C_confirmed.png}\newline\path{dok/gbr_bukti/I4_ota_5C_rolled_back.jpg} & LULUS \\
+\path{T-OTS-01} & Manifes dibangkitkan sesuai kontrak OTA & \path{hasil/registri_firmware.csv} & LULUS \\
+\path{T-OTS-02} & Pemotongan biner dan hash total konsisten & \path{hasil/registri_firmware.csv}\newline\path{dok/gbr_bukti/I3_ota_5C_confirmed.png} & LULUS \\
+\path{T-OTS-03} & Riwayat kampanye gagal tercatat & \path{hasil/registri_firmware.csv}\newline\path{dok/gbr_bukti/I4_ota_5C_rolled_back.jpg} & LULUS \\
+\path{T-STA-01} & Kelompok statistik terisi dari data nyata & \path{hasil/stat.json} & LULUS \\
+\path{T-STA-02} & Angka PDF cocok dengan hitungan manual \texttt{.dat} & \path{kontrak/berita_acara_integrasi_I5.md} & LULUS \\
+\path{T-STA-03} & Uji perbandingan antarperangkat (hanya ada 1 papan \path{g01-b01}) & Belum tersedia perangkat pembanding [PERLU VERIFIKASI] & BELUM \\
+\path{T-REP-01} & Rantai laporan berjalan dengan satu perintah & \path{laporan_otomatis/jalankan.sh} & LULUS \\
+\path{T-REP-02} & Dua kali jalan atas periode sama menghasilkan hash \path{stat.json} identik & \path{hasil/bukti_reprod.log} & LULUS \\
+\path{T-REP-03} & Halaman metadata memuat periode, versi, jumlah baris, dan hash & \path{hasil/laporan_20261217.pdf}\newline\path{hasil/laporan_20261218.pdf} & LULUS \\
+\path{T-SEC-01} & Karakter khusus \LaTeX{} tidak merusak PDF & \path{hasil/bukti_keamanan.log} & LULUS \\
+\path{T-SEC-02} & Pola perintah shell tidak dieksekusi & \path{hasil/bukti_keamanan.log} & LULUS \\
+\path{T-SEC-03} & \texttt{pdflatex} dijalankan tanpa \texttt{shell escape} & \path{laporan_otomatis/jalankan.sh} & LULUS \\
+\path{T-SEC-04} & Arsip dan riwayat commit bebas kredensial & \path{hasil/bukti_keamanan.log} & LULUS \\
+\end{longtable}
+\endgroup
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Matriks pengujian integrasi bersama 5A dan 5C (Tabel C.3).}
+\label{tbl:matriks_integrasi}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{6.0cm} >{\raggedright\arraybackslash}p{1.4cm} @{}}
+\toprule
+\textbf{Kode} & \textbf{Yang Diuji} & \textbf{Berkas Bukti} & \textbf{Status} \\
+\midrule
+I1 & Kontrak diperiksa silang; muatan contoh diurai tanpa penolakan & \path{kontrak/berita_acara_integrasi_I1.md}\newline\path{dok/gbr_bukti/I1_hash_kontrak_5C.jpg} & LULUS \\
+I2 & Telemetri kontinu 35 menit; 2.082 inferensi cocok 100\% & \path{kontrak/berita_acara_integrasi_I2.md}\newline\path{hasil/penghitung_penerimaan.csv} & LULUS \\
+I3 & Kampanye OTA sukses (\texttt{1.0.0} $\rightarrow$ \texttt{1.0.1} \path{CONFIRMED}) & \path{kontrak/berita_acara_integrasi_I3_I4.md}\newline\path{dok/gbr_bukti/I3_ota_5C_confirmed.png} & LULUS \\
+I4 & Kampanye OTA gagal uji mandiri (\path{ROLLED_BACK} ke \texttt{1.0.1}) & \path{kontrak/berita_acara_integrasi_I3_I4.md}\newline\path{dok/gbr_bukti/I4_ota_5C_rolled_back.jpg} & LULUS \\
+I5 & Laporan PDF otomatis atas data I2--I4 cocok hitungan manual \texttt{.dat} & \path{kontrak/berita_acara_integrasi_I5.md}\newline\path{hasil/laporan_20261217.pdf} & LULUS \\
+I6 & Ketahanan: putus jaringan, henti platform, cabut USB papan & \path{kontrak/berita_acara_integrasi_I6.md}\newline\path{hasil/laporan_20261218.pdf} & LULUS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Bukti Visual Antarmuka}
+\label{lamp:visual}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{gbr_bukti/I1_hash_kontrak_5C.jpg}
+\caption{Verifikasi hash SHA-256 berkas kontrak MQTT dan OTA di sisi platform 5C (sesi I1).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{gbr_bukti/I2_dasbor_5C_akhir.jpg}
+\caption{Tampilan dasbor pemantauan 5C pada akhir sesi telemetri kontinu 35 menit (I2).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{gbr_bukti/I3_ota_5C_confirmed.png}
+\caption{Tampilan tab Server OTA saat kampanye pembaruan ke versi 1.0.1 mencapai status \protect\path{CONFIRMED} (I3).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{gbr_bukti/I3_dasbor_5C_v101.png}
+\caption{Dasbor pemantauan menampilkan pembaruan versi firmware 1.0.1 dari telemetri perangkat (I3).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{gbr_bukti/I4_ota_5C_rolled_back.jpg}
+\caption{Tab Server OTA menampilkan status \protect\path{ROLLED_BACK} dengan alasan kegagalan uji mandiri (I4).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{gbr_bukti/I4_dasbor_5C_setelah_rollback.jpg}
+\caption{Dasbor pemantauan memastikan perangkat kembali beroperasi pada versi 1.0.1 slot A setelah rollback (I4).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg}
+\caption{Dasbor mendeteksi keadaan \textbf{Hilang Kontak} serta alarm aktif saat daya papan dicabut paksa (I6).}
+\end{figure}
+
+\end{document}

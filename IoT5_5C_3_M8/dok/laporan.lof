@@ -1,0 +1,10 @@
+\contentsline {figure}{\numberline {1}{\ignorespaces Kesehatan penerimaan pesan per menit}}{7}{figure.caption.5}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Distribusi kumulatif waktu inferensi}}{7}{figure.caption.6}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Diagram waktu kampanye OTA}}{8}{figure.caption.8}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Verifikasi hash SHA-256 berkas kontrak MQTT dan OTA di sisi platform 5C (sesi I1).}}{14}{figure.caption.13}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Tampilan dasbor pemantauan 5C pada akhir sesi telemetri kontinu 35 menit (I2).}}{15}{figure.caption.14}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Tampilan tab Server OTA saat kampanye pembaruan ke versi 1.0.1 mencapai status \path {CONFIRMED} (I3).}}{15}{figure.caption.15}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Dasbor pemantauan menampilkan pembaruan versi firmware 1.0.1 dari telemetri perangkat (I3).}}{16}{figure.caption.16}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Tab Server OTA menampilkan status \path {ROLLED_BACK} dengan alasan kegagalan uji mandiri (I4).}}{16}{figure.caption.17}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Dasbor pemantauan memastikan perangkat kembali beroperasi pada versi 1.0.1 slot A setelah rollback (I4).}}{17}{figure.caption.18}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Dasbor mendeteksi keadaan \textbf {Hilang Kontak} serta alarm aktif saat daya papan dicabut paksa (I6).}}{17}{figure.caption.19}%
