@@ -1,0 +1,9 @@
+{
+  "periode_awal": "2026-12-17",
+  "periode_akhir": "2026-12-18",
+  "jumlah_perangkat": 1,
+  "baris_dipakai": 3949,
+  "baris_dikecualikan": 0,
+  "ota_berhasil": 1,
+  "ota_rollback": 1
+}

@@ -1,0 +1,52 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{courier}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\IfFileExists{nilai.tex}{\input{nilai}}{\input{templat/nilai_contoh}}
+
+\title{Laporan Otomatis Platform 5C — Teknologi IoT}
+\author{Kelas 5C — Departemen Teknik Instrumentasi ITS}
+\date{\periodeAkhir}
+
+\begin{document}
+\maketitle
+
+\section*{Metadata Laporan}
+\begin{tabularx}{\textwidth}{@{}p{5.4cm}X@{}}
+\toprule
+Periode data & \periodeAwal{} sampai \periodeAkhir{} \\
+Dibangkitkan pada & \waktuBangkit{} \\
+Versi pembangkit & \versiPembangkit{} \\
+Jumlah perangkat & \jumlahPerangkat{} \\
+Baris masuk perhitungan & \barisDipakai{} \\
+Baris dikecualikan & \barisDikecualikan{} (sintetis dan di luar rentang) \\
+SHA-256 stat.json & \texttt{\hashStat{}} \\
+\bottomrule
+\end{tabularx}
+
+\section*{Kesehatan Penerimaan}
+Pada periode ini platform menerima \pesanDiterima{} pesan, menolak \pesanDitolak{} pesan ke tabel surat mati, dan membuang \pesanDuplikat{} pesan duplikat dengan laju penolakan \lajuPenolakan{}\%.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/penerimaan.pdf}
+\caption{Kesehatan penerimaan per menit. Sumber data: \texttt{dat/penerimaan.dat}; skrip: \texttt{gnuplot/penerimaan.gp}.}
+\end{figure}
+
+\section*{Kelatenan dan Kampanye OTA}
+Median waktu inferensi tercatat \latensiMedian{} ms, persentil ke-95 sebesar \latensiPsembilanlima{} ms, dan maksimum \latensiMaks{} ms. Kampanye OTA menghasilkan \kampanyeOtaBerhasil{} perangkat terkonfirmasi dan \kampanyeOtaRollback{} rollback.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/latensi_cdf.pdf}
+\caption{Distribusi kumulatif waktu inferensi. Sumber data: \texttt{dat/latensi\_cdf.dat}; skrip: \texttt{gnuplot/latensi\_cdf.gp}.}
+\end{figure}
+
+\end{document}
