@@ -111,37 +111,52 @@ A test firmware (`fw_1.0.2_gagal.bin`) with an intentional self-test failure was
 
 ---
 
----
+## Quickstart
 
-## Quickstart (Class 5C Platform)
+### Class 5A (Edge / ESP32-S3)
+```bash
+cd IoT5_5A_1_M8
 
-### 1. Run the Desktop Monitoring Dashboard
+# Set up local Wi-Fi and MQTT credentials in firmware/src/config.rs
+# Build firmware inside firmware/
+cd firmware && cargo build --release
+```
+For full Python training, quantization, host testing (`tools/uji_host`), and flashing steps, see [`IoT5_5A_1_M8/README.md`](./IoT5_5A_1_M8/README.md).
+
+### Class 5C (Platform & Automated Reporting)
 ```bash
 cd IoT5_5C_3_M8
 
 # Copy secret config template and fill in MQTT credentials
 cp rahasia.example.toml rahasia.toml
 
-# Launch the native egui platform
+# Launch the native egui dashboard
 cargo run --manifest-path platform/Cargo.toml
-```
 
-### 2. Generate Automated LaTeX & gnuplot Report
-```bash
-cd IoT5_5C_3_M8/laporan_otomatis
-./jalankan.sh 2026-12-17 2026-12-18
+# Generate the automated LaTeX & gnuplot report (run via Git Bash on Windows)
+cd laporan_otomatis && ./jalankan.sh 2026-12-17 2026-12-18
 ```
 
 ---
 
 ## Security & Secrets Handling
 
-Real credentials (`rahasia.toml` for 5C and `config.rs` for 5A) are ignored via `.gitignore` and omitted from the repository. Only sample templates with empty fields (`rahasia.example.toml`) are tracked. Both working trees and Git commit histories were audited and verified free of sensitive tokens.
+Real credentials (`rahasia.toml` for 5C and `firmware/src/config.rs` for 5A) are excluded via `.gitignore` and omitted from this repository. Only empty templates (`rahasia.example.toml`) are tracked. Working files and Git commit history were scanned with zero leaked secrets.
 
 ---
 
-## References & Acknowledgments
+## References
 
-* **Dataset:** A. Ziyatdinov and J. Fonollosa, *Gas Sensor Array Under Flow Modulation*, UCI Machine Learning Repository, 2015. DOI: [10.24432/C5BG7G](https://doi.org/10.24432/C5BG7G) (CC BY 4.0).
-* **Supervising Lecturer:** Ahmad Radhy, S.Si., M.Si.
-* **Institution:** Department of Instrumentation Engineering, Faculty of Vocational Studies, Institut Teknologi Sepuluh Nopember (ITS), Surabaya.
+| Source | Citation |
+| :--- | :--- |
+| **Dataset D1** | A. Ziyatdinov and J. Fonollosa, *Gas Sensor Array Under Flow Modulation*, UCI Machine Learning Repository, 2014. DOI: [`10.24432/C5BG7G`](https://doi.org/10.24432/C5BG7G) (CC BY 4.0). |
+| **Paper** | A. Ziyatdinov, J. Fonollosa, L. Fernandez, A. Gutierrez-Galvez, S. Marco, and A. Perera, *Bioinspired early detection through gas flow modulation in chemo-sensory systems*, Sensors and Actuators B: Chemical, vol. 206, pp. 538-547, 2015. |
+
+---
+
+<p align="center">
+  <b>IoT Technology Course (Odd Semester 2026/2027)</b><br/>
+  Supervised by Ahmad Radhy, S.Si., M.Si.<br/>
+  Department of Instrumentation Engineering, Vocational Faculty<br/>
+  Institut Teknologi Sepuluh Nopember (ITS), Surabaya
+</p>
