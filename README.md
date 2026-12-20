@@ -111,6 +111,37 @@ A test firmware (`fw_1.0.2_gagal.bin`) with an intentional self-test failure was
 
 ---
 
-## Security Note
+---
 
-Real credentials (`rahasia.toml` for 5C and `config.rs` for 5A) are ignored by Git. Only template files (`rahasia.example.toml`) with empty values are included in this repository. Repository history and working files were scanned with zero leaked secrets.
+## Quickstart (Class 5C Platform)
+
+### 1. Run the Desktop Monitoring Dashboard
+```bash
+cd IoT5_5C_3_M8
+
+# Copy secret config template and fill in MQTT credentials
+cp rahasia.example.toml rahasia.toml
+
+# Launch the native egui platform
+cargo run --manifest-path platform/Cargo.toml
+```
+
+### 2. Generate Automated LaTeX & gnuplot Report
+```bash
+cd IoT5_5C_3_M8/laporan_otomatis
+./jalankan.sh 2026-12-17 2026-12-18
+```
+
+---
+
+## Security & Secrets Handling
+
+Real credentials (`rahasia.toml` for 5C and `config.rs` for 5A) are ignored via `.gitignore` and omitted from the repository. Only sample templates with empty fields (`rahasia.example.toml`) are tracked. Both working trees and Git commit histories were audited and verified free of sensitive tokens.
+
+---
+
+## References & Acknowledgments
+
+* **Dataset:** A. Ziyatdinov and J. Fonollosa, *Gas Sensor Array Under Flow Modulation*, UCI Machine Learning Repository, 2015. DOI: [10.24432/C5BG7G](https://doi.org/10.24432/C5BG7G) (CC BY 4.0).
+* **Supervising Lecturer:** Ahmad Radhy, S.Si., M.Si.
+* **Institution:** Department of Instrumentation Engineering, Faculty of Vocational Studies, Institut Teknologi Sepuluh Nopember (ITS), Surabaya.
