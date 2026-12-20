@@ -9,9 +9,11 @@
   <img src="https://img.shields.io/badge/Reports-LaTeX%20%2B%20gnuplot-teal?style=flat-square" alt="LaTeX"/>
 </p>
 
-Collaborative IoT coursework project between **Class 5A (Group 1)** and **Class 5C (Group 3)** for the IoT Technology course (Odd Semester 2026/2027), Department of Instrumentation Engineering, Institut Teknologi Sepuluh Nopember (ITS).
+An end-to-end electronic nose (e-nose) system built in **Rust** for real-time 12-class gas classification. The project combines bare-metal TinyML inference on an ESP32-S3 with a native desktop monitoring platform (`egui`), featuring live MQTT telemetry over TLS, fail-safe dual-slot A/B OTA updates with automated rollback, and a reproducible reporting pipeline powered by `gnuplot` and LaTeX.
 
-The project implements an end-to-end electronic nose (e-nose) system for 12-class gas classification based on the UCI Gas Sensor Array Under Flow Modulation dataset (D1).
+Trained on the benchmark **UCI Gas Sensor Array Under Flow Modulation** dataset (Dataset D1).
+
+> **Academic Context:** Coursework project for IoT Technology (Odd Semester 2026/2027), Department of Instrumentation Engineering, Institut Teknologi Sepuluh Nopember (ITS), developed jointly by **Class 5A (Group 1)** and **Class 5C (Group 3)**.
 
 ---
 
