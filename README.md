@@ -1,5 +1,17 @@
 # Integrated IoT System for Gas Sensor Inference (E-Nose)
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Built%20With-Rust-orange?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"/>
+  <img src="https://img.shields.io/badge/Powered%20By-ESP32--S3%20no--std-77b800?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32-S3"/>
+  <img src="https://img.shields.io/badge/Protocol-MQTT%205.0%20TLS-800080?style=for-the-badge&logo=mqtt&logoColor=white" alt="MQTT"/>
+  <img src="https://img.shields.io/badge/Storage-SQLite%20WAL-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite"/>
+  <img src="https://img.shields.io/badge/Reporting-LaTeX%20%2B%20gnuplot-008080?style=for-the-badge" alt="LaTeX"/>
+</p>
+
+<p align="center">
+  <b>Collaborative Project: Class 5A (Group 1) & Class 5C (Group 3)</b>
+</p>
+
 **Course:** IoT Technology (Fall Semester 2026/2027)  
 **Department:** Instrumentation Engineering, Vocational Faculty, Institut Teknologi Sepuluh Nopember (ITS), Surabaya, Indonesia  
 **Target Hardware:** ESP32-S3 (Device ID: `g01-b01`, Tenant: `a1-c3`)  
