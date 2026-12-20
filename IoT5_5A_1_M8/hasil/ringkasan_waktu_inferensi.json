@@ -1,0 +1,15 @@
+{
+  "sumber_log": "hasil/log_serial_papan.txt",
+  "sha256_log": "16629e1dd32b6916fe027cf28fb7eb6b84ecf9f4b6a3c8f4491dce59da10c012",
+  "jumlah_ulangan": 1000,
+  "ulangan_0_cache_dingin_us": 664.0,
+  "cache_panas": {
+    "median_us": 640.0,
+    "p95_us": 743.0999999999999,
+    "maks_us": 831.0
+  },
+  "batas_rancangan_ms": 10,
+  "frekuensi_cpu": "CpuClock::_240MHz (baris '# WAKTU mulai' di log)",
+  "lolos_batas": true,
+  "catatan_cache": "Ulangan 0 dijalankan tepat setelah uji 100 vektor acuan, sehingga cache instruksi kemungkinan sudah hangat; pesan [Data] pertama setelah Wi-Fi (1251 us) lebih mewakili cache dingin."
+}

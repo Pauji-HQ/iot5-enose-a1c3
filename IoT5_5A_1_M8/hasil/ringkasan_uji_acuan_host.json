@@ -1,0 +1,15 @@
+{
+  "sumber": "hasil/uji_acuan_host.csv",
+  "sha256_sumber": "a630b221b6968b94f05036b2b3da1773dbae2d32b53b377c77a5938e8cdcbaa0",
+  "jumlah_vektor": 100,
+  "id_hilang": [],
+  "selisih_skor_maks": 1.862645149e-09,
+  "selisih_skor_rerata": 1.86264514905421e-11,
+  "jumlah_beda_label": 0,
+  "rincian_beda_label": [],
+  "ambang": {
+    "selisih_skor_maks": 0.001,
+    "beda_label_maks": 0
+  },
+  "status": "LULUS"
+}

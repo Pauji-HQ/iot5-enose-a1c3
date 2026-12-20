@@ -1,0 +1,36 @@
+{
+  "batch_uji_beku": [
+    "day-4-afternoon"
+  ],
+  "python_f32": {
+    "macro_f1": 0.611111111111111,
+    "balanced_accuracy": 0.5833333333333334,
+    "akurasi": 0.5
+  },
+  "simulasi_int8": {
+    "macro_f1": 0.4444444444444444,
+    "balanced_accuracy": 0.4166666666666667,
+    "akurasi": 0.375
+  },
+  "papan_int8": {
+    "macro_f1": 0.4444444444444444,
+    "balanced_accuracy": 0.4166666666666667,
+    "akurasi": 0.375,
+    "sumber": "hasil/log_serial_papan.txt, baris [Data] D1:day-4-afternoon (8 cuplikan batch uji beku)",
+    "beda_label_vs_simulasi_int8": 0
+  },
+  "beda_label_f32_vs_int8": 1,
+  "selisih_skor_maks_f32_vs_int8": 0.9710301468561982,
+  "ukuran_bobot_byte": {
+    "python_f32": 24240,
+    "int8": 8692
+  },
+  "penyangga_kerja_byte": 1824,
+  "anggaran": {
+    "bobot_byte": 16384,
+    "penyangga_kerja_byte": 4096,
+    "waktu_inferensi_ms": 10
+  },
+  "skala_bobot": 4.399027347564697,
+  "sha256_bobot": "9477a91a442bb4a526ff51f2159c07c96ae8b2e15400441a342aa2e134e2a5fc"
+}

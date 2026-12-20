@@ -1,0 +1,62 @@
+[package]
+edition      = "2024"
+name         = "iot5a_p1_firmware"
+rust-version = "1.88"
+# versi firmware. naikin dulu sebelum build buat OTA
+version      = "1.0.0"
+
+[lib]
+path    = "src/lib.rs"
+# no_std, jadi ga ada test di sini. tesnya di laptop lewat ../tools/uji_host
+test    = false
+doctest = false
+bench   = false
+
+[[bin]]
+name = "iot5a_p1_firmware"
+path = "./src/bin/main.rs"
+test = false
+bench = false
+
+[dependencies]
+# libm buat expf/fabsf (no_std), embedded-hal buat driver ADS1115
+libm         = "0.2"
+embedded-hal = "1.0"
+
+esp-hal                = { version = "~1.1.0", features = ["esp32s3", "log-04", "unstable"] }
+esp-rtos               = { version = "0.3.0", features = ["embassy", "esp-alloc", "esp-radio", "esp32s3", "log-04"] }
+esp-bootloader-esp-idf = { version = "0.5.0", features = ["esp32s3", "log-04"] }
+esp-radio              = { version = "0.18.0", features = ["esp-alloc", "esp32s3", "log-04", "unstable", "wifi"] }
+esp-alloc              = { version = "0.10.0", features = ["compat"] }
+esp-backtrace          = { version = "0.19.0", features = ["esp32s3", "panic-handler", "println"] }
+esp-println            = { version = "0.17.0", features = ["esp32s3", "log-04"] }
+esp-storage            = { version = "0.9", features = ["esp32s3"] }
+
+embassy-executor = "0.10.0"
+embassy-net      = { version = "0.9.1", features = ["dhcpv4", "dns", "tcp"] }
+embassy-time     = "0.5.0"
+
+# rust-mqtt 0.3 pakai embedded-io-async 0.6, embassy-net & mbedtls pakai 0.7
+# -> dijembatani pakai adapter Io06 (di telemetri.rs)
+rust-mqtt            = { version = "0.3", default-features = false }
+embedded-io-async    = "0.7.0"
+embedded-io-async-06 = { package = "embedded-io-async", version = "0.6" }
+embedded-storage     = "0.3.1"
+# versinya harus sama dengan yang dipakai rust-mqtt 0.3 (buat daftar topik subscribe)
+heapless             = "0.8"
+
+# TLS ke HiveMQ. JANGAN tambah fitur "esp32s3" di sini, nanti narik esp-hal 1.2
+# dan bentrok sama esp-hal 1.1 (udah pernah error)
+mbedtls-rs = { version = "0.3", features = ["log", "alg-rsa", "kex-ecdhe-rsa"] }
+
+log         = "0.4.27"
+static_cell = "2.1.1"
+
+[profile.dev]
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug         = 2
+lto           = 'fat'
+opt-level     = 's'

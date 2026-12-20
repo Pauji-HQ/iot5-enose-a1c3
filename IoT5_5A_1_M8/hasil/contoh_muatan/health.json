@@ -1,0 +1,1 @@
+{"schema_version":"1.0","device_id":"g01-b01","msg_id":"g01-b01-1234abcd-000000099","ts":null,"ts_sync":false,"uptime_ms":30000,"fw_version":"1.0.0","mode":"replay","synthetic":false,"heap_bebas_byte":100000,"rssi_dbm":null,"reconnect_count":0,"publish_gagal_count":0,"inferensi_count":58,"reset_reason":"ChipPowerOn","slot_aktif":"factory"}

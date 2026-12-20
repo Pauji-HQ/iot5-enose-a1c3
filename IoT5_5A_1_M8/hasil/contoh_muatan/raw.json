@@ -1,0 +1,1 @@
+{"schema_version":"1.0","device_id":"g01-b01","msg_id":"g01-b01-1234abcd-000000005","ts":null,"ts_sync":false,"uptime_ms":10,"fw_version":"1.0.0","mode":"live","synthetic":false,"kanal":["a0"],"nilai_adc":[12345],"nilai_satuan":"LSB","tegangan_v":[1.54310],"resistansi_kohm":null,"suhu_c":null,"kelembapan_rh":null}

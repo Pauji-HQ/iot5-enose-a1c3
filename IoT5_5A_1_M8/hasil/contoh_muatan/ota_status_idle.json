@@ -1,0 +1,1 @@
+{"schema_version":"1.0","device_id":"g01-b01","msg_id":"g01-b01-1234abcd-000000007","ts":null,"ts_sync":false,"uptime_ms":1234,"fw_version":"1.0.0","mode":"replay","synthetic":false,"campaign_id":"ota-20261218-041500","state":"IDLE","state_sebelumnya":null,"alasan":null,"chunk_diterima":640,"chunk_total":1209,"fw_version_berjalan":"1.0.0","fw_version_sasaran":"1.0.2"}

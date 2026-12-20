@@ -1,0 +1,14 @@
+# Keluaran terminal tools/kirim_ota.py, disalin dari PowerShell laptop Revi, 2026-12-12 sekitar 23.13-23.20 WIB.
+# Percobaan 1 (versi awal kirim_ota.py, potongan dikirim beruntun tanpa menunggu PUBACK):
+PS C:\e\iot5a_p1> py tools\kirim_ota.py firmware\firmware_v1.0.1.bin
+Firmware: firmware\firmware_v1.0.1.bin  ukuran 1237296 byte  CRC32 0x5c4b010b
+ESP32 siap menerima. Mengirim...
+
+Tidak ada balasan dari ESP32 (progress 16384 byte) dalam 25 detik. Pastikan ESP32 menyala dan tersambung ke MQTT.
+# Percobaan 2 (kirim_ota.py commit 38acb7f: tunggu PUBACK tiap potongan + jeda 0,05 s):
+PS C:\e\iot5a_p1> py tools\kirim_ota.py firmware\firmware_v1.0.1.bin
+Firmware: firmware\firmware_v1.0.1.bin  ukuran 1237296 byte  CRC32 0x5c4b010b
+ESP32 siap menerima. Mengirim...
+   1237296 / 1237296 byte  100.0%    2.9 KB/s  sisa ~ 0.0 menit
+Semua terkirim. ESP32 sedang memeriksa CRC32...
+Berhasil dalam 410 detik. ESP32 restart ke firmware baru.

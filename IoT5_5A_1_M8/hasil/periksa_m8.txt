@@ -1,0 +1,36 @@
+periksa_m8 di commit 649c7b6
+== T-DAT-01 hash file unduhan (2x)
+  8f886bc0-gas_sensor_array_under_flow_modulation.zip: hitung1=7b062960dbef1a9e hitung2=7b062960dbef1a9e tercatat=7b062960dbef1a9e -> OK
+  data/mentah/features.csv: hitung1=2bb992aded17f698 hitung2=2bb992aded17f698 tercatat=2bb992aded17f698 -> OK
+  data/mentah/rawdata.csv.gz: hitung1=ed2aae124aa733fd hitung2=ed2aae124aa733fd tercatat=ed2aae124aa733fd -> OK
+== T-VAL-01 batch uji ga nyampur ke latih
+  batch uji ['day-4-afternoon'], batch latih ['day-1-morning', 'day-2-morning', 'day-2-afternoon', 'day-3-morning']
+  irisan daftar batch: kosong
+  8 baris uji semuanya dari batch uji: True
+  50 baris latih ga ada yang dari batch uji: True
+== T-VAL-02 manifes di-commit sebelum training
+  manifes pertama di commit 93bcd66 (urutan ke-2)
+  metrik pertama di commit 832887f (urutan ke-3)
+== T-VAL-03 scaler cuma dari data latih
+  rerata scaler = rerata data latih: True
+  rerata scaler = rerata semua data (harusnya False): False
+== T-VAL-04 training diulang 2x, seed sama
+  jalan 1: hasil/metrik_P1.json sama persis
+  jalan 1: hasil/skor_per_lipatan.csv sama persis
+  jalan 1: hasil/matriks_kerancuan_utama.csv sama persis
+  jalan 1: hasil/matriks_kerancuan_garis_dasar.csv sama persis
+  jalan 2: hasil/metrik_P1.json sama persis
+  jalan 2: hasil/skor_per_lipatan.csv sama persis
+  jalan 2: hasil/matriks_kerancuan_utama.csv sama persis
+  jalan 2: hasil/matriks_kerancuan_garis_dasar.csv sama persis
+== T-SEC-04 scan kredensial (isi repo + semua riwayat commit)
+  commit yang dicek: 18
+  pola password/token/kunci yang ketemu: 0
+  file rahasia yang pernah ke-commit: ga ada
+
+T-DAT-01: LULUS
+T-VAL-01: LULUS
+T-VAL-02: LULUS
+T-VAL-03: LULUS
+T-VAL-04: LULUS
+T-SEC-04: LULUS

@@ -1,0 +1,13 @@
+{
+  "sumber": "disalin tangan dari tangkapan dasbor GUI E-Nose Platform 5C (kontrak/bukti_integrasi/I2_dasbor_5C_akhir.jpg), 2026-12-18 05.36 WIB jam laptop 5C; 5C belum bisa ekspor CSV",
+  "diterima": 2157,
+  "ditolak": 0,
+  "duplikat": 1,
+  "inferensi_per_kelas": {
+    "eth-0.1": 215, "eth-0.3": 180, "eth-1": 251, "ace-0.1": 216, "ace-0.3": 179, "ace-1": 107,
+    "ace-0.1-eth-0.1": 179, "ace-0.1-eth-0.3": 144, "ace-0.3-eth-0.1": 216, "ace-0.1-eth-1": 36,
+    "ace-1-eth-0.1": 71, "air": 288
+  },
+  "inferensi_terakhir_jam_5c": "05:36:40",
+  "terakhir_kabar_jam_5c": "05:38:10"
+}

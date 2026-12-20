@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "dataset": "D1",
+  "dataset_doi": "10.24432/C5BG7G",
+  "berkas_fitur": "data/mentah/features.csv",
+  "sha256_berkas_fitur": "2bb992aded17f698e84dc34c86dfdb17e7bdbae64ae7ef60d8c3eb47e494f7a7",
+  "protokol": "nested-leave-one-batch-out (lingkar luar: 5 lipatan, 1 batch utuh per lipatan; lingkar dalam: leave-one-batch-out atas batch latih) + batch uji beku untuk model terpasang",
+  "urutan_batch": [
+    "day-1-morning",
+    "day-2-morning",
+    "day-2-afternoon",
+    "day-3-morning",
+    "day-4-afternoon"
+  ],
+  "batch_uji": [
+    "day-4-afternoon"
+  ],
+  "batch_latih": [
+    "day-1-morning",
+    "day-2-morning",
+    "day-2-afternoon",
+    "day-3-morning"
+  ],
+  "pengenal_uji": [
+    "167",
+    "168",
+    "169",
+    "171",
+    "172",
+    "178",
+    "179",
+    "181"
+  ],
+  "indeks_baris_uji": [
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57
+  ],
+  "jumlah_baris_latih": 50,
+  "jumlah_baris_uji": 8,
+  "kelas_di_uji": [
+    "ace-0.1",
+    "ace-0.1-eth-0.3",
+    "ace-0.1-eth-1",
+    "ace-0.3",
+    "ace-1-eth-0.1",
+    "eth-0.1"
+  ],
+  "kelas_absen_di_uji": [
+    "ace-0.1-eth-0.1",
+    "ace-0.3-eth-0.1",
+    "ace-1",
+    "air",
+    "eth-0.3",
+    "eth-1"
+  ],
+  "jumlah_fitur": 432,
+  "seed": 20262027,
+  "dibekukan_pada": "2026-12-09T15:05:46Z",
+  "catatan": "Angka jumlah baris dihitung dari berkas, bukan dari laman UCI."
+}

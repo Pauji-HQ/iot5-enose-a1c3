@@ -1,0 +1,15 @@
+{
+  "sumber": "hasil/log_serial_papan.txt",
+  "sha256_sumber": "16629e1dd32b6916fe027cf28fb7eb6b84ecf9f4b6a3c8f4491dce59da10c012",
+  "jumlah_vektor": 100,
+  "id_hilang": [],
+  "selisih_skor_maks": 1.862645149e-09,
+  "selisih_skor_rerata": 1.86264514905421e-11,
+  "jumlah_beda_label": 0,
+  "rincian_beda_label": [],
+  "ambang": {
+    "selisih_skor_maks": 0.001,
+    "beda_label_maks": 0
+  },
+  "status": "LULUS"
+}

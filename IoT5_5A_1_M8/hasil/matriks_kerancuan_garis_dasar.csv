@@ -1,0 +1,13 @@
+,prediksi:eth-0.1,prediksi:eth-0.3,prediksi:eth-1,prediksi:ace-0.1,prediksi:ace-0.3,prediksi:ace-1,prediksi:ace-0.1-eth-0.1,prediksi:ace-0.1-eth-0.3,prediksi:ace-0.3-eth-0.1,prediksi:ace-0.1-eth-1,prediksi:ace-1-eth-0.1,prediksi:air
+acuan:eth-0.1,6,0,0,0,0,0,0,0,0,0,0,0
+acuan:eth-0.3,1,3,0,0,0,0,0,0,0,0,0,0
+acuan:eth-1,0,0,3,0,0,0,0,0,0,2,0,0
+acuan:ace-0.1,0,0,0,4,1,0,1,0,0,0,0,0
+acuan:ace-0.3,0,0,0,0,6,0,0,0,0,0,0,0
+acuan:ace-1,0,0,0,0,0,3,0,0,0,0,0,0
+acuan:ace-0.1-eth-0.1,0,0,0,0,1,0,2,1,0,0,0,0
+acuan:ace-0.1-eth-0.3,0,0,0,0,0,0,1,4,0,0,0,0
+acuan:ace-0.3-eth-0.1,0,0,0,0,1,0,0,0,4,0,0,0
+acuan:ace-0.1-eth-1,0,0,3,0,0,0,0,0,0,0,0,0
+acuan:ace-1-eth-0.1,0,0,0,0,0,0,0,0,1,0,2,0
+acuan:air,0,0,0,0,0,0,0,0,0,0,0,8

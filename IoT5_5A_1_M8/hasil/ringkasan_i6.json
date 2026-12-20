@@ -1,0 +1,26 @@
+{
+  "data_log_papan": {
+    "sebelum_putus": 293,
+    "pulih_sampai_cabut": 402,
+    "setelah_colok": 160
+  },
+  "data_ketulis_abis_wifi_putus": 2,
+  "wifi_gagal_sebelum_pulih": 11,
+  "reset": {
+    "POWERON": 3,
+    "BROWNOUT_RST": 15
+  },
+  "inferensi_5c_i5": 3190,
+  "inferensi_5c_i6": 3949,
+  "tambah_inferensi": 759,
+  "diterima_5c_i5": 3361,
+  "diterima_5c_i6": 4159,
+  "tambah_diterima": 798,
+  "menit_kosong_sesi_5c": [
+    "07:50",
+    "07:55",
+    "07:56"
+  ],
+  "terkirim_papan_sebelum_cabut": 695,
+  "catatan": "inferensi tersimpan sebelum cabut dibaca dari SS dasbor 07.52 (3769), ditulis di berita acara"
+}

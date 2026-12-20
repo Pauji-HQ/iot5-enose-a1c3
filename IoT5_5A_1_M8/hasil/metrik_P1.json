@@ -1,0 +1,186 @@
+{
+  "tugas": "P1",
+  "dataset": "D1",
+  "protokol": "nested-leave-one-batch-out (lingkar luar: 5 lipatan, 1 batch utuh per lipatan; lingkar dalam: leave-one-batch-out atas batch latih) + batch uji beku untuk model terpasang",
+  "manifes_sha256": "a16916282f7b3661e72aab3635af1a97ec7cb59c4ceb03a21a232406a134568b",
+  "seed": 20262027,
+  "catatan_macro_f1": "Macro-F1 dihitung atas kelas yang hadir di lipatan uji; kelas absen dicatat per lipatan.",
+  "utama": {
+    "macro_f1": {
+      "rerata": 0.8041077441077441,
+      "simpangan_baku": 0.14149476617806647,
+      "min": 0.611111111111111,
+      "maks": 1.0,
+      "per_lipatan": [
+        0.8,
+        1.0,
+        0.8518518518518517,
+        0.7575757575757575,
+        0.611111111111111
+      ]
+    },
+    "balanced_accuracy": {
+      "rerata": 0.8180808080808081,
+      "simpangan_baku": 0.15292292128754542,
+      "min": 0.5833333333333334,
+      "maks": 1.0,
+      "per_lipatan": [
+        0.8,
+        1.0,
+        0.8888888888888888,
+        0.8181818181818182,
+        0.5833333333333334
+      ]
+    },
+    "akurasi": {
+      "rerata": 0.8120574162679425,
+      "simpangan_baku": 0.18800034924349213,
+      "min": 0.5,
+      "maks": 1.0,
+      "per_lipatan": [
+        0.8421052631578947,
+        1.0,
+        0.9,
+        0.8181818181818182,
+        0.5
+      ]
+    }
+  },
+  "garis_dasar": {
+    "macro_f1": {
+      "rerata": 0.705050505050505,
+      "simpangan_baku": 0.15400774248498275,
+      "min": 0.4696969696969697,
+      "maks": 0.8518518518518517,
+      "per_lipatan": [
+        0.8333333333333333,
+        0.8518518518518517,
+        0.7037037037037037,
+        0.4696969696969697,
+        0.6666666666666666
+      ]
+    },
+    "balanced_accuracy": {
+      "rerata": 0.7457575757575757,
+      "simpangan_baku": 0.14031662855614194,
+      "min": 0.5454545454545454,
+      "maks": 0.8888888888888888,
+      "per_lipatan": [
+        0.85,
+        0.8888888888888888,
+        0.7777777777777778,
+        0.5454545454545454,
+        0.6666666666666666
+      ]
+    },
+    "akurasi": {
+      "rerata": 0.7530382775119617,
+      "simpangan_baku": 0.1607532587434949,
+      "min": 0.5454545454545454,
+      "maks": 0.9,
+      "per_lipatan": [
+        0.8947368421052632,
+        0.9,
+        0.8,
+        0.5454545454545454,
+        0.625
+      ]
+    }
+  },
+  "per_lipatan": [
+    {
+      "lipatan": 1,
+      "batch_uji": "day-1-morning",
+      "n_latih": 39,
+      "n_uji": 19,
+      "macro_f1_utama": 0.8,
+      "balanced_acc_utama": 0.8,
+      "akurasi_utama": 0.8421052631578947,
+      "macro_f1_dasar": 0.8333333333333333,
+      "balanced_acc_dasar": 0.85,
+      "akurasi_dasar": 0.8947368421052632,
+      "shrinkage_terpilih": 0.9,
+      "kelas_absen_uji": "ace-0.1-eth-1;ace-1-eth-0.1",
+      "kelas_absen_latih": ""
+    },
+    {
+      "lipatan": 2,
+      "batch_uji": "day-2-morning",
+      "n_latih": 48,
+      "n_uji": 10,
+      "macro_f1_utama": 1.0,
+      "balanced_acc_utama": 1.0,
+      "akurasi_utama": 1.0,
+      "macro_f1_dasar": 0.8518518518518517,
+      "balanced_acc_dasar": 0.8888888888888888,
+      "akurasi_dasar": 0.9,
+      "shrinkage_terpilih": 0.9,
+      "kelas_absen_uji": "ace-0.3;ace-0.1-eth-1;ace-1-eth-0.1",
+      "kelas_absen_latih": ""
+    },
+    {
+      "lipatan": 3,
+      "batch_uji": "day-2-afternoon",
+      "n_latih": 48,
+      "n_uji": 10,
+      "macro_f1_utama": 0.8518518518518517,
+      "balanced_acc_utama": 0.8888888888888888,
+      "akurasi_utama": 0.9,
+      "macro_f1_dasar": 0.7037037037037037,
+      "balanced_acc_dasar": 0.7777777777777778,
+      "akurasi_dasar": 0.8,
+      "shrinkage_terpilih": 0.5,
+      "kelas_absen_uji": "eth-0.3;ace-1;ace-1-eth-0.1",
+      "kelas_absen_latih": ""
+    },
+    {
+      "lipatan": 4,
+      "batch_uji": "day-3-morning",
+      "n_latih": 47,
+      "n_uji": 11,
+      "macro_f1_utama": 0.7575757575757575,
+      "balanced_acc_utama": 0.8181818181818182,
+      "akurasi_utama": 0.8181818181818182,
+      "macro_f1_dasar": 0.4696969696969697,
+      "balanced_acc_dasar": 0.5454545454545454,
+      "akurasi_dasar": 0.5454545454545454,
+      "shrinkage_terpilih": 0.5,
+      "kelas_absen_uji": "ace-0.1-eth-1",
+      "kelas_absen_latih": ""
+    },
+    {
+      "lipatan": 5,
+      "batch_uji": "day-4-afternoon",
+      "n_latih": 50,
+      "n_uji": 8,
+      "macro_f1_utama": 0.611111111111111,
+      "balanced_acc_utama": 0.5833333333333334,
+      "akurasi_utama": 0.5,
+      "macro_f1_dasar": 0.6666666666666666,
+      "balanced_acc_dasar": 0.6666666666666666,
+      "akurasi_dasar": 0.625,
+      "shrinkage_terpilih": 0.05,
+      "kelas_absen_uji": "eth-0.3;eth-1;ace-1;ace-0.1-eth-0.1;ace-0.3-eth-0.1;air",
+      "kelas_absen_latih": ""
+    }
+  ],
+  "model_terpasang": {
+    "jenis": "LDA-shrinkage",
+    "shrinkage": 0.05,
+    "batch_latih": [
+      "day-1-morning",
+      "day-2-morning",
+      "day-2-afternoon",
+      "day-3-morning"
+    ],
+    "batch_uji_beku": [
+      "day-4-afternoon"
+    ],
+    "metrik_batch_uji_beku_f32": {
+      "macro_f1": 0.611111111111111,
+      "balanced_accuracy": 0.5833333333333334,
+      "akurasi": 0.5
+    },
+    "sha256_model": "deffa1eadaeb2a77c7cf2e946fb3189a6e9500fd5544b6dec4234493006d0966"
+  }
+}
