@@ -20,7 +20,7 @@ The project implements an end-to-end electronic nose (e-nose) system for 12-clas
 | Class & Role | Members | Core Responsibilities & Stack | Directory |
 | :--- | :--- | :--- | :--- |
 | **Class 5A (Group 1)**<br>Edge & TinyML | Revi Azizu Rohman (2042241029)<br>Ahmadin Fatkhurahman (2042241015) | • Dataset D1 training (Python LDA-shrinkage)<br>• int8 model quantization<br>• ESP32-S3 bare-metal firmware (`no_std` Rust)<br>• MQTT publisher & dual-slot OTA client with rollback | [`IoT5_5A_1_M8/`](./IoT5_5A_1_M8/) |
-| **Class 5C (Group 3)**<br>Platform & Reporting | Ilham Zain Muttaqin (2042241003)<br>Ahmad Fauzi Abdul Razzaq (2042241017) | • MQTT ingestion & JSON schema validation<br>• Message deduplication & dead-letter queue (SQLite WAL)<br>• Native desktop monitoring dashboard (`egui`)<br>• OTA server & automated reporting (`gnuplot` + LaTeX) | [`IoT5_5C_3_M8/`](./IoT5_5C_3_M8/) |
+| **Class 5C (Group 3)**<br>Platform & Reporting | Ahmad Fauzi Abdul Razzaq (2042241017)<br>Ilham Zain Muttaqin (2042241003) | • MQTT ingestion & JSON schema validation<br>• Message deduplication & dead-letter queue (SQLite WAL)<br>• Native desktop monitoring dashboard (`egui`)<br>• OTA server & automated reporting (`gnuplot` + LaTeX) | [`IoT5_5C_3_M8/`](./IoT5_5C_3_M8/) |
 
 ---
 
