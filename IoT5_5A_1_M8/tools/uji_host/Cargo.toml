@@ -1,0 +1,12 @@
+[package]
+name = "uji_host"
+version = "0.1.0"
+edition = "2021"
+description = "Uji di komputer: kesetaraan inferensi Rust vs Python dan bentuk muatan MQTT vs kontrak, memakai berkas firmware yang sama persis"
+
+[dependencies]
+libm = "0.2"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
