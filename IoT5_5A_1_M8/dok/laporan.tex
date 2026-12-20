@@ -1,0 +1,555 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}\usepackage{courier}
+\usepackage[a4paper,left=3cm,right=2.5cm,top=3cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,longtable}
+\usepackage[table]{xcolor}\usepackage{caption}\usepackage{enumitem}
+\usepackage{listings}\usepackage[numbers,sort&compress]{natbib}
+\usepackage{babel}\babelprovide[import,main]{indonesian}
+\usepackage{url}\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}\usepackage{fancyhdr}\usepackage{titlesec}\usepackage{array}
+\usepackage{float}\usepackage{seqsplit}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do\=}\makeatother
+\titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\pagestyle{plain}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.15}
+
+% Angka hasil TIDAK diketik di berkas ini. Seluruhnya dari nilai.tex,
+% tabel_per_kelas.tex, dan tabel_uji_beku.tex (dibangkitkan tools/buat_nilai.py).
+\input{nilai}
+
+\AtBeginDocument{\renewcommand{\refname}{Daftar Pustaka}\renewcommand{\contentsname}{Daftar Isi}\renewcommand{\figurename}{Gambar}\renewcommand{\tablename}{Tabel}}
+\DeclareRobustCommand{\berkas}[1]{\nolinkurl{#1}}
+\urlstyle{tt}
+\newcommand{\verif}{\textbf{[PERLU VERIFIKASI]}}
+\newcommand{\isi}[1]{\textcolor{red!70!black}{\textbf{[ISI: #1]}}}
+\sloppy
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\bfseries TUGAS TEKNOLOGI IoT\par}
+\vspace{0.6cm}
+{\bfseries KLASIFIKASI GAS DENGAN TINYML PADA ESP32-S3\par}
+\vspace{0.2cm}
+{\bfseries LAPORAN KELAS 5A: DATASET D1 (TUGAS P1)\par}
+\vspace{0.6cm}
+{\bfseries Dosen: Ahmad Radhy, S.Si., M.Si.\par}
+\vspace{0.8cm}
+\includegraphics[width=4.2cm]{gbr/logo_its.png}\par
+\vspace{0.8cm}
+Kelompok 1\par
+\vspace{0.3cm}
+Ahmadin Fatkhurahman - 2042241015\par
+\vspace{0.15cm}
+Revi Azizu Rohman - 2042241029\par
+\vspace{1.4cm}
+{\bfseries PRODI D4 TEKNOLOGI REKAYASA INSTRUMENTASI\par
+DEPARTEMEN TEKNIK INSTRUMENTASI\par
+FAKULTAS VOKASI\par
+INSTITUT TEKNOLOGI SEPULUH NOPEMBER\par
+2026\par}
+\end{titlepage}
+\tableofcontents
+\clearpage
+
+\section{Ringkasan}
+
+Kami membuat model klasifikasi gas untuk dataset D1 dan menjalankannya di ESP32-S3. Modelnya
+Linear Discriminant Analysis dengan \emph{shrinkage} kovarians (kami singkat LDA-shrinkage).
+Pada validasi silang bersarang \emph{leave-one-batch-out}, Macro-F1 model ini \MFURerata{}
+$\pm$ \MFUSb. Regresi logistik yang kami pakai sebagai garis dasar mendapat \MFDRerata{} $\pm$ \MFDSb.
+Hasilnya turun cukup jauh pada batch uji beku \BatchUji{}, yaitu batch dari hari lain yang tidak
+kami sentuh selama penyetelan: Macro-F1 \MFFUji{} untuk model f32 dan \MFPUji{} untuk model int8
+yang berjalan di papan.
+
+Bobot int8 di papan berukuran \BobotQByte{} byte, dan satu inferensi butuh \WaktuPsembilanlima{}~µs
+pada p95. Kami menguji \AcuanJumlah{} vektor acuan di papan. Selisih skor terbesar terhadap Python
+hanya $\AcuanSelisihMaks$ dan tidak ada label yang berbeda, jadi uji ini \AcuanStatus.
+Hasil inferensi dikirim lewat MQTT ke HiveMQ mengikuti kontrak MQTT yang disepakati dengan Kelas 5C.
+Pada uji integrasi bersama platform Kelompok 3 Kelas 5C (18 Desember 2026), papan mengirim telemetri
+sekitar 35 menit tanpa putus. Sebanyak \ItTerbit{} pesan inferensi terbit dari papan dan \ItSimpan{}
+tersimpan di platform 5C, tanpa satu pun yang ditolak. Sebelumnya, waktu platform 5C belum jadi, kami
+sempat menguji papan dengan platform uji buatan sendiri selama \IntMenit{} menit. Pembaruan firmware lewat udara (OTA) dengan
+protokol lama juga sudah berhasil satu kali. Setelah itu firmware kami ubah supaya mengikuti protokol OTA
+Lampiran~B sesuai kontrak OTA dari 5C, lengkap dengan uji mandiri dan rollback. Dengan server OTA 5C,
+papan berhasil diperbarui dari 1.0.0 ke 1.0.1 (CONFIRMED), dan firmware 1.0.2 yang sengaja dibuat gagal
+uji mandiri dikembalikan otomatis ke 1.0.1 (ROLLED\_BACK). Pada uji ketahanan I6, papan pulih sendiri dari jaringan putus
+dalam kurang dari satu menit, dan 116 inference hilang saat aplikasi platform 5C ditutup.
+
+Masih ada yang belum selesai. Mode \emph{live} dengan sensor fisik belum kami jalankan, dan beberapa
+skenario gagal OTA baru diuji di laptop. Penjelasannya ada di Bagian~\ref{sec:keterbatasan}.
+
+\section{Data dan Pembagiannya}
+
+\subsection{Kartu data}
+Kami memakai dataset \emph{Gas Sensor Array Under Flow Modulation} \citep{uci_d1,ziyatdinov2015}
+yang berlisensi CC BY 4.0. Kartu datanya ada di \berkas{data/kartu_data_D1.md}, dan hash SHA-256
+semua berkas yang kami unduh ada di \berkas{data/checksums.sha256}.
+
+Masukan model diambil dari \berkas{features.csv} di arsip donatur. Berkas itu berisi \JumlahSeri{}
+seri waktu dengan \JumlahFitur{} fitur (kolom berpola \berkas{S<j>_...}), terbagi ke 12 kelas dan
+5 batch yang direkam dalam 4 hari. Jumlah baris, fitur, batch, dan sampel per kelas kami hitung
+sendiri dengan \berkas{src/muat.py}. Hasil hitungan itu sama dengan metadata di laman UCI (butir K8
+kartu data), dan tidak ada nilai yang hilang atau tak hingga (butir K6).
+
+Sebaran kelasnya tidak rata. Kelas \texttt{ace-0.1-eth-1}, \texttt{ace-1}, dan
+\texttt{ace-1-eth-0.1} masing-masing cuma punya 3 sampel, sedangkan \texttt{air} punya 8.
+
+\subsection{Protokol pembagian}
+Data kami bagi per batch utuh. Respons sensor ikut dipengaruhi kondisi hari pengambilan, jadi kalau
+dibagi per baris, sampel dari batch yang sama bisa muncul di sisi latih sekaligus sisi uji. Urutan
+batch kami tulis manual di \berkas{src/konfigurasi.yaml} karena urutan alfabetis nama batch tidak
+sama dengan urutan waktunya.
+
+Batch terakhir, \BatchUji{} (\JumlahBarisUji{} seri), kami bekukan sebagai data uji akhir. Model
+terpasang dilatih dari \JumlahBarisLatih{} seri di empat batch lainnya. Manifes uji
+\berkas{hasil/manifes_uji.json} (SHA-256 diawali \texttt{\ManifesShaPendek}, seed \Seed) kami
+\emph{commit} sendiri di commit \texttt{93bcd66}. Commit pelatihan dan penyetelan baru menyusul di
+\texttt{832887f}, dan urutannya bisa dicek lewat \texttt{git log}.
+
+\section{Metode}
+
+\subsection{Pra-pemrosesan dan model}
+Semua parameter disimpan di \berkas{src/konfigurasi.yaml}, dan versi pustaka dicatat di
+\berkas{hasil/lingkungan.txt} (Python 3.13, scikit-learn 1.9.1 \citep{pedregosa2011}).
+
+Fitur diskalakan dengan z-score di dalam \texttt{Pipeline} scikit-learn. Dengan cara ini rerata dan
+simpangan baku selalu dihitung ulang dari data latih tiap lipatan. Garis dasarnya regresi logistik
+dengan $C=1$ tanpa penyetelan.
+
+Untuk model utama kami memilih LDA dengan \emph{shrinkage} kovarians \citep{ledoit2004}. Jumlah
+fitur D1 (\JumlahFitur) jauh lebih banyak daripada sampelnya (\JumlahSeri), sehingga matriks kovarians
+sampel tidak bisa dibalik kalau tidak diregularisasi. Nilai \emph{shrinkage} dipilih dari kisi
+$\{0{,}05; 0{,}1; 0{,}2; 0{,}3; 0{,}5; 0{,}7; 0{,}9\}$. Kedua model sama-sama linier
+($W\mathbf{z}+\mathbf{b}$, lalu softmax), jadi firmware cukup punya satu modul inferensi.
+
+\subsection{Validasi silang bersarang}
+Lingkar luar memakai \emph{leave-one-batch-out} dengan lima lipatan, satu batch utuh diuji di setiap
+lipatan. Lingkar dalam juga \emph{leave-one-batch-out}, tapi hanya di antara batch latih dan hanya
+untuk memilih \emph{shrinkage}. Kalau skor lingkar luar ikut dipakai memilih hiperparameter, perkiraan
+kinerjanya akan terlalu optimistis \citep{varma2006}. Setelah itu model terpasang dilatih ulang dari
+keempat batch latih dan dinilai satu kali pada batch uji beku, dengan \emph{shrinkage} terpilih
+\ShrinkTerpasang.
+
+Sesuai Tabel~5.2 panduan, metrik utama kami Macro-F1 dan \emph{balanced accuracy}, sedangkan akurasi
+hanya pelengkap. Macro-F1 dihitung dari kelas yang ada di lipatan uji. Kelas yang tidak muncul di
+suatu lipatan dicatat di \berkas{hasil/skor_per_lipatan.csv}.
+
+\subsection{Anggaran memori dan ambang kesetaraan}
+Batas rancangan sudah kami tulis di \berkas{src/konfigurasi.yaml} sejak commit M1 (\texttt{6e7cb95}),
+sebelum model dilatih dan sebelum papan diuji. Bobot maksimum \AnggaranBobot{} byte, penyangga kerja
+maksimum \AnggaranPenyangga{} byte, dan waktu inferensi p95 paling lama \AnggaranWaktu{}~ms. Untuk uji
+kesetaraan, selisih skor per elemen tidak boleh lebih dari $\AcuanAmbangSkor$ dan tidak boleh ada
+label yang berbeda. Angka anggaran ini belum kami cocokkan dengan lembar data ESP32-S3 sesuai revisi
+yang dipakai \verif{} (lihat Bagian~\ref{sec:keterbatasan}).
+
+\subsection{Kuantisasi dan ekspor ke Rust}
+Berkas \berkas{firmware/src/model.rs} tidak ditulis tangan. Skrip \berkas{tools/ekspor_bobot.py}
+membacanya dari \berkas{hasil/model_P1.joblib} lalu membangkitkannya otomatis. Bobot dikuantisasi
+ke int8 simetris dengan satu skala untuk seluruh tensor \citep{jacob2018}. Penskalaan masukan,
+akumulasi, dan softmax tetap dihitung dalam f32. Kelas yang tidak ada di data latih kami beri bias
+$-10^4$ supaya skornya mendekati nol. Skrip yang sama juga menghasilkan \berkas{hasil/bobot_P1.bin}
+(SHA-256 diawali \texttt{\BobotSha}).
+
+\subsection{Firmware dan kontrak MQTT}
+Firmware ditulis dalam Rust \texttt{no\_std} untuk ESP32-S3 dengan esp-hal 1.1.2,
+esp-bootloader-esp-idf 0.5.0, rust-mqtt 0.3.0, dan mbedtls-rs 0.3.0. Versi lengkap semua crate ada di
+\berkas{firmware/Cargo.lock}. Modul inferensi (\berkas{src/inferensi.rs}) sengaja dipisah dari modul
+jaringan dan akuisisi, sehingga kesetaraannya bisa diuji tanpa Wi-Fi, bahkan di laptop
+(\berkas{tools/uji_host}).
+
+Saat ini papan berjalan dalam mode \emph{replay}. Cuplikan D1 yang disimpan di flash diputar
+bergantian, dan hasil inferensinya dikirim ke HiveMQ lewat MQTT~5 di atas TLS \citep{mqtt5}. Topik dan
+isi pesan mengikuti \berkas{kontrak/kontrak_mqtt_v1.0.md}. Berkas kontrak MQTT dan OTA kami salin persis
+dari repositori 5C, sehingga isinya sama di kedua pihak. Setiap
+pesan membawa \texttt{msg\_id} yang unik, penanda \texttt{synthetic}, dan medan
+\texttt{cuplikan\_uji} untuk menandai cuplikan yang berasal dari batch uji beku.
+
+\section{Hasil}
+
+\subsection{Validasi silang}
+Ringkasan metrik validasi silang ada di Tabel~\ref{tab:cv}, dan Macro-F1 tiap lipatan digambarkan
+pada Gambar~\ref{gbr:lipatan}. Rata-rata LDA-shrinkage memang lebih tinggi, tetapi sebaran kedua model
+masih tumpang tindih. Dengan lima lipatan saja, kami belum bisa memastikan LDA-shrinkage lebih baik.
+
+\begin{table}[htbp]
+\centering
+\caption{Metrik validasi silang bersarang: rerata $\pm$ simpangan baku antar-lipatan, dengan nilai
+minimum dan maksimum di dalam kurung. Sumber: \berkas{hasil/metrik_P1.json}.}
+\label{tab:cv}
+\begin{tabular}{lcc}
+\toprule
+Metrik & LDA-shrinkage (utama) & Regresi logistik (garis dasar) \\
+\midrule
+Macro-F1 & \MFURerata{} $\pm$ \MFUSb{} (\MFUMin; \MFUMaks) & \MFDRerata{} $\pm$ \MFDSb{} (\MFDMin; \MFDMaks) \\
+\emph{Balanced accuracy} & \BAURerata{} $\pm$ \BAUSb{} (\BAUMin; \BAUMaks) & \BADRerata{} $\pm$ \BADSb{} (\BADMin; \BADMaks) \\
+Akurasi (pelengkap) & \AkURerata{} $\pm$ \AkUSb{} (\AkUMin; \AkUMaks) & \AkDRerata{} $\pm$ \AkDSb{} (\AkDMin; \AkDMaks) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/skor_per_lipatan.pdf}
+\caption[Macro-F1 per lipatan]{Macro-F1 tiap lipatan luar. Sumbu mendatar menunjukkan batch yang
+diuji. Sumber data: \berkas{dat/skor_lipatan_batch.dat}; skrip: \berkas{gnuplot/skor_per_lipatan.gp}.}
+\label{gbr:lipatan}
+\end{figure}
+
+Gambar~\ref{gbr:kerancuan} adalah matriks kerancuan dari gabungan kelima lipatan luar. Dari
+\CVTotal{} seri, \CVBenar{} ditebak benar. Presisi dan \emph{recall} tiap kelas ada di
+Tabel~\ref{tab:perkelas}. Kelas \texttt{ace-0.1-eth-1} tidak pernah ditebak benar, karena ketiga
+sampelnya terbaca sebagai \texttt{eth-1}. Sepertinya campuran dengan asetona konsentrasi rendah
+mudah tertukar dengan etanol murni.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{gbr/matriks_kerancuan.pdf}
+\caption[Matriks kerancuan validasi silang]{Matriks kerancuan LDA-shrinkage, gabungan lima lipatan
+luar. Angka di sel adalah jumlah seri, dan warnanya proporsi terhadap baris acuan.
+Sumber data: \berkas{dat/matriks_kerancuan.dat} (dari \berkas{hasil/matriks_kerancuan_utama.csv});
+skrip: \berkas{gnuplot/matriks_kerancuan.gp}.}
+\label{gbr:kerancuan}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Presisi, \emph{recall}, dan F1 tiap kelas, dihitung dari matriks kerancuan
+Gambar~\ref{gbr:kerancuan}. Sumber: \berkas{hasil/matriks_kerancuan_utama.csv}.}
+\label{tab:perkelas}
+\begin{tabular}{lcccc}
+\toprule
+Kelas & $n$ & Presisi & \emph{Recall} & F1 \\
+\midrule
+\csname @@input\endcsname tabel_per_kelas
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Batch uji beku dan dampak kuantisasi}
+Tabel~\ref{tab:kuantisasi} disusun mengikuti format Tabel~7.2 di panduan. Dari \JumlahBarisUji{} seri
+uji, model f32 menebak benar \UjiBenarF{} seri, sedangkan model int8 hanya \UjiBenarP{}. Hasil int8 di
+simulasi dan di papan sama persis. Perbedaan f32 dan int8 hanya ada di \BedaLabelFQ{} seri, yaitu
+seri 167 (Tabel~\ref{tab:ujibeku}), sementara papan dan simulasi int8 berbeda di \BedaLabelPapanSim{}
+seri.
+
+\begin{table}[htbp]
+\centering
+\caption{Dampak kuantisasi pada batch uji beku \BatchUji{} (\JumlahBarisUji{} seri).}
+\label{tab:kuantisasi}
+\begin{tabular}{lccc}
+\toprule
+Besaran & Python f32 & Simulasi int8 & Papan int8 \\
+\midrule
+Macro-F1\textsuperscript{a} & \MFFUji & \MFSUji & \MFPUji \\
+\emph{Balanced accuracy}\textsuperscript{a} & \BAFUji & \BASUji & \BAPUji \\
+Ukuran bobot (byte)\textsuperscript{a} & \BobotFByte & \BobotQByte & \BobotQByte \\
+Penyangga kerja (byte)\textsuperscript{b} & -- & \PenyanggaByte & \PenyanggaByte \\
+Waktu inferensi p95 (µs)\textsuperscript{c} & -- & -- & \WaktuPsembilanlima \\
+Selisih skor maks. terhadap simulasi\textsuperscript{d} & -- & -- & $\AcuanSelisihMaks$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{0.92\linewidth}\footnotesize
+Sumber: \textsuperscript{a}\,\berkas{hasil/dampak_kuantisasi.json};
+\textsuperscript{b}\,ukuran larik di \berkas{firmware/src/inferensi.rs};
+\textsuperscript{c}\,\berkas{hasil/ringkasan_waktu_inferensi.json};
+\textsuperscript{d}\,\berkas{hasil/ringkasan_log_serial_papan.json}.
+Tanda -- berarti tidak diukur untuk kolom itu.
+\end{minipage}
+\end{table}
+
+Penyangga kerja kami hitung dari ukuran larik di \berkas{src/inferensi.rs} ($\mathbf{z}$, logit, dan
+skor, semuanya f32). Angka ini belum dicek terhadap peta memori hasil \emph{linker} \verif.
+
+\begin{table}[htbp]
+\centering
+\caption{Prediksi untuk setiap seri batch uji beku. Huruf tebal berarti sama dengan acuan.
+Sumber: \berkas{hasil/prediksi_uji_beku.csv}; kolom papan diambil dari \berkas{hasil/log_serial_papan.txt}.}
+\label{tab:ujibeku}
+\small
+\setlength{\tabcolsep}{3pt}\small
+\begin{tabular}{rllll}
+\toprule
+Seri & Acuan & Python f32 & Simulasi int8 & Papan int8 \\
+\midrule
+\csname @@input\endcsname tabel_uji_beku
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Waktu inferensi di papan}
+Kami mengukur waktu satu inferensi sebanyak \WaktuUlangan{} kali di ESP32-S3 yang berjalan pada
+240~MHz (Gambar~\ref{gbr:waktu}). Mediannya \WaktuMedian~µs, p95 \WaktuPsembilanlima~µs, dan yang
+paling lama \WaktuMaks~µs. Semuanya masih jauh di bawah batas \AnggaranWaktu~ms. Ulangan pertama
+tercatat \WaktuDingin~µs, tetapi ulangan ini dijalankan tepat setelah uji vektor acuan. Kemungkinan
+\emph{cache} sudah terisi, jadi angka itu belum bisa dianggap kondisi dingin.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{gbr/waktu_inferensi.pdf}
+\caption[Distribusi waktu inferensi]{Distribusi kumulatif waktu inferensi dari \WaktuUlangan{}
+ulangan di papan. Garis putus-putus menandai proporsi 0,95.
+Sumber data: \berkas{dat/waktu_inferensi.dat} (dari \berkas{hasil/waktu_inferensi.csv});
+skrip: \berkas{gnuplot/waktu_inferensi.gp}.}
+\label{gbr:waktu}
+\end{figure}
+
+\section{Pengujian dan Bukti}
+
+\subsection{Kesetaraan Python dan papan}
+Ada \AcuanJumlah{} vektor acuan di \berkas{hasil/vektor_acuan.csv}. Sebanyak \AcuanUjiBeku{} di
+antaranya dari batch uji beku dan \AcuanLatih{} dari batch latih. Sisanya, \AcuanSintetis{} vektor,
+adalah data sintetis untuk kasus batas, misalnya nilai minimum dan maksimum, nol, $\pm3\sigma$, serta
+interpolasi kelas yang jarang. Vektor sintetis ini hanya untuk mengecek kesamaan hitungan, bukan untuk
+menilai akurasi.
+
+Uji ini kami jalankan dua kali. Di laptop, \berkas{tools/uji_host} memberi selisih maksimum
+$\HostSelisihMaks$. Di papan, uji dijalankan sebelum Wi-Fi menyala, dan hasilnya selisih maksimum
+$\AcuanSelisihMaks$, selisih rerata $\AcuanSelisihRerata$, serta \AcuanBedaLabel{} label yang berbeda.
+Karena ambangnya sudah ditetapkan sebelumnya, uji ini kami nyatakan \AcuanStatus. Buktinya ada di
+\berkas{hasil/log_serial_papan.txt} (SHA-256 diawali \texttt{\LogSha}) dan
+\berkas{hasil/ringkasan_log_serial_papan.json}.
+
+\subsection{Uji integrasi dengan platform 5C (I1 dan I2)}
+Uji ini kami lakukan bersama Kelompok~3 Kelas~5C pada 18 Desember 2026, sekitar pukul 04.58 sampai
+05.33 WIB. Pertama, kedua kelompok menghitung SHA-256 berkas kontrak MQTT dan OTA di laptop
+masing-masing, dan hasilnya sama persis. Papan lalu dinyalakan, dan pesan pertamanya langsung diurai
+dan ditampilkan dasbor 5C tanpa masuk surat mati (I1).
+
+Papan kemudian dibiarkan mengirim telemetri sekitar 35 menit (I2). Selama itu papan hanya sekali
+tersambung ke broker dan tidak pernah putus (\ItPutus{} kali sambung ulang). Jumlah pesan inferensi yang
+terbit kami hitung dari log serial papan (\berkas{hasil/log_serial_integrasi.txt}, SHA-256 diawali
+\texttt{\ItLogSha}). Setiap baris log ditulis setelah PUBACK diterima. Jumlah yang tersimpan kami salin
+dari dasbor 5C (\berkas{hasil/penerimaan_5c_I2.json}), sedangkan total pesan per menit diekspor 5C dari
+basis data mereka (\berkas{hasil/penghitung_penerimaan_5c_I2.csv}). Laporan PDF otomatis 5C untuk sesi
+ini juga mencatat \ItSimpan{} baris inferensi.
+
+\begin{table}[htbp]
+\centering
+\caption{Jumlah pesan pada uji I2.}
+\label{tab:i2}
+\begin{tabular}{lrr}
+\toprule
+Besaran & Papan 5A & Platform 5C \\
+\midrule
+Pesan inferensi & \ItTerbit{} terbit & \ItSimpan{} tersimpan \\
+Semua jenis pesan & -- & \ItDiterima{} diterima \\
+Ditolak skema & -- & \ItDitolak{} \\
+Duplikat dibuang & -- & \ItDuplikat{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{gbr/penerimaan_5c_i2.pdf}
+\caption[Pesan per menit di platform 5C (I2)]{Jumlah pesan dari papan yang diterima platform 5C setiap
+menit selama uji I2 (jam laptop 5C). Batang pertama (05.00) adalah pesan \emph{retained} sebelum papan
+menyala, menit 05.36 terpotong karena kabel papan dicabut, dan batang terakhir (05.38) adalah pesan
+wasiat. Sumber data: \berkas{dat/penerimaan_5c_i2.dat} (dari
+\berkas{hasil/penghitung_penerimaan_5c_I2.csv}); skrip: \berkas{gnuplot/penerimaan_5c_i2.gp}.}
+\label{gbr:i2}
+\end{figure}
+
+Gambar~\ref{gbr:i2} menunjukkan laju yang stabil sekitar \ItMedian{} pesan per menit sepanjang sesi.
+Selisih pesan inferensi \ItSelisih{}, dan jumlah per kelas di kedua sisi \ItKelasSama. Sisa
+\ItLain{} pesan adalah \texttt{telemetry/health} (setiap 30 detik), \texttt{state/online} saat
+tersambung, pesan wasiat saat kabel dicabut, dan satu pesan \emph{retained} di menit pertama. Satu duplikat tercatat di menit pertama, sebelum papan tersambung, bersama satu pesan
+yang diterima. Artinya itu pesan \texttt{state/online} \emph{retained} dari sesi sebelumnya yang dikirim
+broker dua kali, karena platform 5C berlangganan dua kali (saat mulai dan saat CONNACK). Papan baru ditandai hilang kontak sekitar 90 detik setelah kabel dicabut. Itu sesuai keep-alive
+60 detik, karena broker menunggu 1,5 kali keep-alive sebelum menerbitkan pesan wasiat. Rinciannya ada di
+\berkas{kontrak/berita_acara_integrasi_I1.md} dan \berkas{kontrak/berita_acara_integrasi_I2.md}.
+
+\subsection{Pembaruan firmware lewat udara (OTA): I3 dan I4}
+Firmware mengikuti \berkas{kontrak/kontrak_ota_v1.0.md} dari 5C. Papan menerima manifes di
+\texttt{ota/offer} dan potongan base64 di \texttt{ota/chunk}. Setiap potongan dicek SHA-256-nya lalu
+dibalas \texttt{ota/ack}. Setelah semua potongan masuk, SHA-256 seluruh firmware dihitung ulang dari isi
+flash. Papan melaporkan sepuluh keadaan OTA di \texttt{ota/status}. Setelah menyala ulang, firmware baru
+menjalankan uji mandiri (100 vektor acuan dan koneksi MQTT) sebelum melapor \texttt{CONFIRMED}. Kalau
+uji mandiri gagal, papan kembali ke slot lama dan melapor \texttt{ROLLED\_BACK}. Klien MQTT juga kami
+ganti ke \texttt{RawMqttClient} supaya pesan yang masuk saat papan menunggu PUBACK tidak hilang.
+Sebelum diuji di papan, logikanya kami uji di laptop: 16 uji di \berkas{firmware/src/logic.rs} dan satu
+uji ujung ke ujung dengan \berkas{firmware.bin} asli. Contoh semua muatan juga lolos skema JSON milik 5C
+(\berkas{hasil/cek_skema_5c.txt}).
+
+Uji di papan kami lakukan bersama server OTA 5C pada 18 Desember 2026
+(\berkas{kontrak/berita_acara_integrasi_I3_I4.md}, log di \berkas{hasil/log_serial_ota.txt}). Pada I3,
+papan diperbarui dari 1.0.0 ke 1.0.1. Seluruh 1.228 potongan diterima dan di-ack dengan hash cocok,
+SHA-256 total lolos, papan menyala di slot A, lulus uji mandiri, lalu melapor \texttt{CONFIRMED}. Pada I4,
+kami membangun firmware 1.0.2 dengan \texttt{PAKSA\_GAGAL\_UJI\_MANDIRI = true}. Unduhan dan verifikasinya
+tetap lolos. Setelah menyala di slot B, firmware itu gagal uji mandiri, menandai slot B tidak sah, dan
+memilih slot A lagi. Papan lalu menyala di 1.0.1 dan melapor \texttt{ROLLED\_BACK}
+(Gambar~\ref{gbr:ota}). Laporan otomatis 5C mencatat satu perangkat terkonfirmasi dan satu rollback.
+Setiap kampanye berlangsung sekitar 13 sampai 17 menit, karena setiap potongan menunggu ack yang
+bolak-balik lewat HiveMQ.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{gbr/layar/dasbor_5c_setelah_ota.jpg}
+\caption{Tangkapan layar dasbor platform 5C setelah I3 dan I4. Panel D4 menampilkan kampanye ke 1.0.1
+(\emph{CONFIRMED}) dan ke 1.0.2 (\emph{ROLLED\_BACK}, alasan \texttt{uji\_mandiri\_dipaksa\_gagal}),
+sedangkan papan tetap \emph{Online} dengan firmware 1.0.1 di slot A. Gambar ini tangkapan layar, bukan
+grafik data.}
+\label{gbr:ota}
+\end{figure}
+
+\subsection{Uji ketahanan dan pemulihan (I6)}
+
+I6 kami jalankan bersama 5C pada 18 Desember 2026 pukul 07.37--07.57 dengan firmware 1.0.3. Firmware
+ini sama dengan 1.0.1, hanya SSID Wi-Fi-nya dipindah ke hotspot HP
+(\berkas{kontrak/berita_acara_integrasi_I6.md}). Ada tiga gangguan. Broker HiveMQ Cloud tidak bisa kami
+matikan, jadi gangguan kedua kami ganti dengan menutup aplikasi platform 5C. Angka di
+Tabel~\ref{tab:i6} dihitung oleh \berkas{tools/analisis_i6.py} dari log serial papan dan berkas
+\texttt{.dat} 5C.
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil uji I6. Jumlah hilang dihitung dari selisih inference terkirim papan sebelum dicabut
+(695) dan tambahan inference tersimpan 5C sampai saat itu (579).}
+\label{tab:i6}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.2cm}}
+\toprule
+Gangguan & Yang terjadi & Pulih & Data hilang \\
+\midrule
+Hotspot dimatikan 1 menit & papan coba sambung 11 kali, lalu Wi-Fi dan MQTT tersambung sendiri & $<1$ menit & beberapa pesan \\
+Aplikasi 5C ditutup & papan tetap kirim; 5C tidak menerima sekitar 2 menit & langsung saat dibuka & sebagian besar dari 116 inference \\
+Kabel papan dicabut 2 menit & dasbor tampil ``Hilang Kontak'' (will); setelah dicolok papan \emph{brownout} 15 kali & sekitar 4 menit & tidak ada (papan tidak membuat data saat mati) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pada gangguan pertama, papan tidak membuat inference baru selama koneksi putus, jadi yang hilang hanya
+pesan yang sudah ditulis ke soket sebelum papan sadar. Kehilangan terbesar terjadi saat aplikasi 5C
+ditutup. Langganan 5C tidak memakai sesi persisten, sehingga broker tidak menyimpan pesan untuk mereka.
+Temuan dari sisi kami adalah \emph{brownout} berulang setelah kabel dicolok lagi, yang terjadi tepat saat
+radio Wi-Fi menyala. Ini masalah catu daya USB, bukan logika firmware. Perbaikan yang kami usulkan:
+kabel atau port yang lebih kuat dan kapasitor tambahan di jalur daya. Selain itu, firmware kami belum
+menyimpan pesan QoS~1 yang belum di-ack untuk dikirim ulang setelah sambung lagi. Hal ini penting kalau
+nanti dipakai pada mode live.
+
+\subsection{Uji awal sebelum platform 5C siap}
+Sebelum platform 5C jadi, kami sempat menguji papan pada 12 Desember 2026 dengan platform uji buatan
+sendiri (\texttt{platform5c}) yang mengikuti kontrak MQTT yang sama. Platform itu menerima \IntDiterima{}
+pesan selama \IntMenit{} menit tanpa penolakan, dan uji cabut kabel memicu pesan wasiat seperti yang
+diharapkan. Pada sesi yang sama kami juga mencoba OTA dengan protokol lama (topik \texttt{esp32/ota/*},
+CRC32): firmware 1.0.1 (\OtaUkuran{} byte) terkirim dalam \OtaDetik{} detik. Uji awal ini tidak dihitung
+sebagai uji integrasi. Catatannya ada di \berkas{kontrak/catatan_uji_platform_sementara_2026-12-12.md}.
+
+\section{Keterbatasan dan Butir Belum Selesai}
+\label{sec:keterbatasan}
+
+\subsection{Keterbatasan hasil}
+Data D1 sangat sedikit, hanya \JumlahSeri{} seri untuk 12 kelas. Batch uji beku pun cuma berisi
+\JumlahBarisUji{} seri dari 6 kelas, jadi satu tebakan yang salah sudah menggeser Macro-F1 uji cukup
+jauh. Karena itu angka pada batch uji beku masih sangat tidak pasti.
+
+Batch \BatchUji{} juga lipatan dengan Macro-F1 terendah di validasi silang (\MFUMin). Penurunan seperti
+ini sesuai dengan \emph{drift} sensor MOX dari hari ke hari yang dilaporkan Vergara dkk. \citep{vergara2012}. Kami
+belum menerapkan kompensasi \emph{drift}.
+
+Kuantisasi satu skala per tensor menurunkan Macro-F1 uji dari \MFFUji{} ke \MFSUji, karena ada satu seri
+yang labelnya berubah. Kami sempat mencoba kuantisasi per kelas, tetapi hanya pada data latih, dan
+hasilnya tidak berbeda, jadi tidak kami pakai. Batch uji tidak ikut dipakai untuk memilih skema
+kuantisasi.
+
+Panduan meminta vektor acuan diambil dari sisi uji, sedangkan sisi uji kami hanya punya
+\AcuanUjiBeku{} seri. Akibatnya vektor acuan kami berisi \AcuanLatih{} vektor dari data latih dan
+\AcuanSintetis{} vektor sintetis. Penyimpangan ini masih perlu kami konfirmasi ke dosen \verif.
+
+\subsection{Butir belum selesai}
+\begin{enumerate}
+  \item Mode \emph{live} dengan sensor fisik dan ADS1115 belum dijalankan, sehingga
+        \berkas{hasil/live_rekaman.csv} dan \berkas{dok/catatan_kalibrasi.md} belum ada.
+  \item Dari uji OTA, baru pembaruan sukses (T-OTA-01) dan uji mandiri gagal (T-OTA-04) yang diuji di
+        papan. Hash salah (T-OTA-02), unduhan terputus (T-OTA-03), dan gagal boot (T-OTA-05) baru diuji
+        di laptop.
+  \item Rollback dikerjakan oleh firmware sendiri karena bootloader bawaan espflash tidak menyalakan
+        rollback otomatis. Kalau firmware baru langsung macet sebelum uji mandiri, papan perlu di-reset,
+        dan baru kembali ke slot lama setelah tiga kali menyala tanpa lulus uji.
+  \item Ada tiga penyimpangan dari kontrak: pesan wasiat memakai QoS~0 karena rust-mqtt 0.3 tidak bisa
+        mengatur QoS wasiat, papan berlangganan \texttt{ota/offer} dan \texttt{ota/chunk} dengan QoS~0,
+        dan uji mandiri bagian ADC hanya berjalan di mode \emph{live}.
+  \item Keutuhan firmware baru dicek dengan SHA-256, tetapi belum ada tanda tangan digital. Artinya
+        siapa pun yang tahu kredensial broker bisa mengirim firmware ke topik OTA.
+  \item Berkas \texttt{hasil/replay\_hasil.csv} belum dibuat. Log serial papan saat uji I2 hanya
+        mencatat pesan inferensi, sehingga jumlah semua jenis pesan cuma tersedia dari sisi 5C.
+  \item Dari uji integrasi bersama 5C, I1 sampai I6 sudah dijalankan. Pada I5, angka laporan PDF 5C
+        dihitung ulang dari berkas \texttt{.dat}-nya dan hasilnya sama. Pada I6, broker tidak benar-benar
+        dimatikan (diganti menutup platform 5C). Berita acara
+        I1 sampai I5 sudah ditandatangani dua kelompok, berita acara I6 masih menunggu tanda tangan. Matriks pengujian ada di \berkas{dok/matriks_pengujian_5A.md}.
+\end{enumerate}
+
+\subsection{Daftar pernyataan [PERLU VERIFIKASI]}
+\begin{enumerate}
+  \item Anggaran memori dan waktu belum dicocokkan dengan lembar data ESP32-S3, karena lembar datanya
+        belum kami unduh dan revisinya belum dicatat.
+  \item Ukuran penyangga kerja dihitung dari kode. Peta memori \emph{linker} belum dibangkitkan.
+  \item Penggunaan vektor acuan dari data latih dan data sintetis masih menunggu konfirmasi dosen.
+\end{enumerate}
+
+\clearpage
+\section{Pernyataan Integritas}
+
+Kami, anggota Kelas 5A Kelompok 1 yang bertanda tangan di bawah ini, menyatakan hal-hal berikut.
+
+\begin{enumerate}
+  \item Pembagian kerja yang sebenarnya:
+        \begin{itemize}
+          \item Revi Azizu Rohman: firmware Rust ESP32-S3, \emph{flash} dan pengujian di papan (uji
+                vektor acuan dan waktu inferensi), koneksi MQTT ke HiveMQ, platform uji sementara
+                (\texttt{platform5c}) untuk menguji papan termasuk uji putus dan OTA, serta penyusunan
+                kontrak MQTT.
+          \item Ahmadin Fatkhurahman: penyiapan data dan kartu data D1, pelatihan dan validasi model
+                di Python, serta penyusunan dan pemeriksaan laporan.
+        \end{itemize}
+        Dalam menyusun kode dan draf laporan, kami dibantu asisten AI (Claude, Anthropic). Bagian~2.3
+        panduan membolehkan alat bantu pembangkit kode, dan setiap anggota siap menjelaskan setiap baris
+        yang kami serahkan saat sesi pertahanan teknis.
+  \item Semua angka kinerja di laporan ini berasal dari pengujian yang tercatat, dan berkas sumbernya
+        disebutkan di setiap tabel dan gambar. Angka-angka itu dibangkitkan oleh
+        \berkas{tools/buat_nilai.py} dari isi folder \berkas{hasil/}, bukan diketik manual.
+  \item Pekerjaan yang belum selesai sudah kami tulis di Bagian~\ref{sec:keterbatasan}.
+  \item Pernyataan yang masih bertanda [PERLU VERIFIKASI] juga ada di Bagian~\ref{sec:keterbatasan}.
+  \item Arsip ini tidak berisi kata sandi Wi-Fi, kredensial MQTT, token, ataupun kunci privat. Berkas
+        \berkas{firmware/src/config.rs} dikecualikan lewat \berkas{.gitignore}, dan riwayat commit sudah
+        kami periksa. Tidak ada rahasia yang pernah ter-\emph{commit} ke repositori ini.
+\end{enumerate}
+
+\vspace{1.5cm}
+\noindent\begin{minipage}{\textwidth}
+Surabaya, 18 Desember 2026\par\vspace{0.3cm}
+\begin{tabular}{p{0.45\textwidth}p{0.45\textwidth}}
+\includegraphics[height=1.6cm]{../kontrak/bukti_integrasi/ttd/ttd_revi_azizu_rohman.png} &
+\includegraphics[height=1.6cm]{../kontrak/bukti_integrasi/ttd/ttd_ahmadin_fatkhurahman.png} \\
+\rule{5.5cm}{0.4pt} & \rule{5.5cm}{0.4pt} \\
+Revi Azizu Rohman & Ahmadin Fatkhurahman \\
+NRP 2042241029 & NRP 2042241015 \\
+\end{tabular}
+\end{minipage}
+\clearpage
+
+\bibliographystyle{IEEEtran}
+\bibliography{referensi}
+
+\clearpage
+\appendix
+\section{Berita Acara Integrasi}
+\label{lamp:ba}
+Lampiran ini memuat berita acara setiap sesi integrasi dengan platform 5C, sesuai Bagian~13 panduan.
+Isinya dibangkitkan \berkas{tools/buat_lampiran_ba.py} dari berkas \berkas{kontrak/berita_acara_integrasi_*.md},
+jadi sama persis dengan berkas di repositori kedua kelas.
+
+\input{lampiran_ba}
+
+\end{document}

@@ -1,0 +1,7 @@
+# Sumber: hasil/skor_per_lipatan.csv (dibangkitkan src/latih.py)
+# lipatan macro_f1_utama balanced_acc_utama macro_f1_garis_dasar
+1 0.800000 0.800000 0.833333
+2 1.000000 1.000000 0.851852
+3 0.851852 0.888889 0.703704
+4 0.757576 0.818182 0.469697
+5 0.611111 0.583333 0.666667
