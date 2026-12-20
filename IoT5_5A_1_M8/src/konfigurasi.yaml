@@ -1,0 +1,83 @@
+# setting P1 (dataset D1 flow modulation) - 5A kel 1
+# semua parameter ditaruh di sini, jangan di dalam kode
+
+dataset:
+  kode: D1
+  nama_resmi: "Gas Sensor Array Under Flow Modulation"
+  url: "https://archive.ics.uci.edu/dataset/308/gas+sensor+array+under+flow+modulation"
+  doi: "10.24432/C5BG7G"
+  lisensi: "CC BY 4.0"
+  donatur: "A. Ziyatdinov, J. Fonollosa"
+  tanggal_unduh: "2026-12-09"
+  nama_berkas_fitur: "features.csv"
+
+# data dari web UCI, cuma buat dicocokin sama hitungan kita (K8)
+metadata_laman:
+  jumlah_seri: 58
+  jumlah_atribut_fitur: 432
+  jumlah_batch: 5
+  jumlah_per_kelas:
+    eth-0.1: 6
+    eth-0.3: 4
+    eth-1: 5
+    ace-0.1: 6
+    ace-0.3: 6
+    ace-1: 3
+    ace-0.1-eth-0.1: 4
+    ace-0.1-eth-0.3: 5
+    ace-0.3-eth-0.1: 5
+    ace-0.1-eth-1: 3
+    ace-1-eth-0.1: 3
+    air: 8
+
+kolom:
+  label: "lab"
+  grup: "batch"
+  pengenal: "exp"
+  pola_fitur: '^S\d+_'          # S<j>_max, S<j>_r<k>_Alf, S<j>_r<k>_Ahf
+
+# urutan ini JANGAN diubah, harus sama dengan kontrak MQTT bagian 5 (label_idx & urutan skor)
+label_urutan:
+  - eth-0.1
+  - eth-0.3
+  - eth-1
+  - ace-0.1
+  - ace-0.3
+  - ace-1
+  - ace-0.1-eth-0.1
+  - ace-0.1-eth-0.3
+  - ace-0.3-eth-0.1
+  - ace-0.1-eth-1
+  - ace-1-eth-0.1
+  - air
+
+pembagian:
+  # urutan batch sesuai waktu. ditulis manual soalnya urutan abjad != urutan waktu
+  urutan_batch: [day-1-morning, day-2-morning, day-2-afternoon, day-3-morning, day-4-afternoon]
+  # batch buat data uji akhir. null = ambil batch paling terakhir
+  batch_uji_beku: null
+
+seed: 20262027
+
+model:
+  garis_dasar:                 # regresi logistik, ga di-tuning
+    C: 1.0
+    max_iter: 5000
+  utama:                       # LDA shrinkage, nilai shrinkage dicari di lingkar dalam
+    grid_shrinkage: [0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9]
+  terpasang: "utama"           # model yang dipasang ke ESP32: "utama" / "garis_dasar"
+
+# batas memori & waktu, ditulis sebelum training selesai
+# TODO: cocokin sama datasheet ESP32-S3 (catat revisi + tanggal download)
+anggaran:
+  bobot_byte: 16384            # ukuran model di flash (bobot int8 + bias + skala)
+  penyangga_kerja_byte: 4096   # RAM kepake pas inferensi
+  waktu_inferensi_ms: 10       # batas p95
+
+# batas lulus tes python vs papan, ditulis sebelum tes di papan
+ambang_kesetaraan:
+  selisih_skor_maks: 1.0e-3    # selisih skor max per kelas
+  beda_label_maks: 0           # label beda ga boleh ada
+
+vektor_acuan:
+  jumlah_min: 100
