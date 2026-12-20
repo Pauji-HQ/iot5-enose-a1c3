@@ -17,17 +17,10 @@ The project implements an end-to-end electronic nose (e-nose) system for 12-clas
 
 ## Team Collaboration
 
-The project is split into edge device firmware and platform software, coordinated via strict MQTT and OTA specifications:
-
-* **Edge / Embedded Rust (Class 5A, Group 1):**
-  * Members: Revi Azizu Rohman (2042241029) and Ahmadin Fatkhurahman (2042241015)
-  * Scope: Dataset D1 preparation, LDA-shrinkage classification model training in Python, int8 quantization, bare-metal `no_std` firmware on ESP32-S3, MQTT telemetry publisher, and dual-slot A/B OTA client with self-test and automatic rollback.
-  * Directory: [`IoT5_5A_1_M8/`](./IoT5_5A_1_M8/)
-
-* **Platform / Dashboard / Reporting (Class 5C, Group 3):**
-  * Members: Ilham Zain Muttaqin (2042241003) and Ahmad Fauzi Abdul Razzaq (2042241017)
-  * Scope: MQTT ingestion over TLS, declarative JSON schema validation (`jsonschema`), dead-letter queue, database-level deduplication with SQLite WAL mode, native desktop monitoring dashboard (`egui`), OTA campaign server, and reproducible reporting pipeline via bash, `gnuplot`, and LaTeX.
-  * Directory: [`IoT5_5C_3_M8/`](./IoT5_5C_3_M8/)
+| Class & Role | Members | Core Responsibilities & Stack | Directory |
+| :--- | :--- | :--- | :--- |
+| **Class 5A (Group 1)**<br>Edge & TinyML | Revi Azizu Rohman (2042241029)<br>Ahmadin Fatkhurahman (2042241015) | • Dataset D1 training (Python LDA-shrinkage)<br>• int8 model quantization<br>• ESP32-S3 bare-metal firmware (`no_std` Rust)<br>• MQTT publisher & dual-slot OTA client with rollback | [`IoT5_5A_1_M8/`](./IoT5_5A_1_M8/) |
+| **Class 5C (Group 3)**<br>Platform & Reporting | Ilham Zain Muttaqin (2042241003)<br>Ahmad Fauzi Abdul Razzaq (2042241017) | • MQTT ingestion & JSON schema validation<br>• Message deduplication & dead-letter queue (SQLite WAL)<br>• Native desktop monitoring dashboard (`egui`)<br>• OTA server & automated reporting (`gnuplot` + LaTeX) | [`IoT5_5C_3_M8/`](./IoT5_5C_3_M8/) |
 
 ---
 
