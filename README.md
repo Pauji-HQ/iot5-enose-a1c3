@@ -155,8 +155,6 @@ Real credentials (`rahasia.toml` for 5C and `firmware/src/config.rs` for 5A) are
 ---
 
 <p align="center">
-  <b>IoT Technology Course (Odd Semester 2026/2027)</b><br/>
-  Supervised by Ahmad Radhy, S.Si., M.Si.<br/>
-  Department of Instrumentation Engineering, Vocational Faculty<br/>
-  Institut Teknologi Sepuluh Nopember (ITS), Surabaya
+  <b>IoT Technology · Odd Semester 2026/2027</b><br/>
+  <sub>Lecturer: Ahmad Radhy, S.Si., M.Si. · Department of Instrumentation Engineering, Faculty of Vocational Studies, ITS Surabaya</sub>
 </p>
