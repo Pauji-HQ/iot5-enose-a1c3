@@ -26,11 +26,12 @@ The project implements an end-to-end electronic nose (e-nose) system for 12-clas
 
 ## Shared Technical Contracts
 
-Both classes interface through two versioned contracts frozen at Milestone M2:
-* **MQTT Topic & Payload Contract:** [`kontrak_mqtt_v1.0.md`](./IoT5_5C_3_M8/kontrak/kontrak_mqtt_v1.0.md)
-  * Base topic pattern: `iot5/a1-c3/g01-b01/...`
-* **OTA Manifest & Chunking Protocol:** [`kontrak_ota_v1.0.md`](./IoT5_5C_3_M8/kontrak/kontrak_ota_v1.0.md)
-  * 1024-byte base64 chunks, per-chunk ACK synchronization, SHA-256 integrity, 10-state lifecycle.
+Both classes are coordinated through two versioned contracts frozen at Milestone M2:
+
+| Contract | File | Topic / Scope | Key Specifications |
+| :--- | :--- | :--- | :--- |
+| **Telemetry Contract v1.0** | [`kontrak_mqtt_v1.0.md`](./IoT5_5C_3_M8/kontrak/kontrak_mqtt_v1.0.md) | `iot5/a1-c3/g01-b01/...` | JSON payload, schema validation, QoS 1, LWT status |
+| **OTA Protocol Contract v1.0** | [`kontrak_ota_v1.0.md`](./IoT5_5C_3_M8/kontrak/kontrak_ota_v1.0.md) | `.../ota/offer`, `.../ota/chunk` | 1024 B chunks, base64, per-chunk ACK, dual-slot A/B rollback |
 
 ---
 
@@ -39,11 +40,15 @@ Both classes interface through two versioned contracts frozen at Milestone M2:
 All joint integration milestones were carried out on December 18, 2026, using HiveMQ Cloud (TLS port 8883) with device ID `g01-b01`:
 
 ### I1: Contract Verification
-Both groups independently verified identical SHA-256 checksums for both contract files. Initial telemetry packets were parsed without schema rejections.
+Both groups verified identical SHA-256 checksums across repositories before starting integration. Initial telemetry packets were parsed by the platform without schema rejections.
+
+| Contract File | Class 5A Checksum | Class 5C Checksum | Status |
+| :--- | :--- | :--- | :--- |
+| `kontrak_mqtt_v1.0.md` | `a9e381dfdc8dbc3965...` | `a9e381dfdc8dbc3965...` | Matched |
+| `kontrak_ota_v1.0.md` | `91fc5e8ed188fa3560...` | `91fc5e8ed188fa3560...` | Matched |
 
 <p align="center">
-  <img src="./IoT5_5C_3_M8/dok/gbr_bukti/I1_hash_kontrak_5C.jpg" width="48%" alt="I1 Contract Check"/>
-  <img src="./IoT5_5A_1_M8/kontrak/bukti_integrasi/I1_serial_tersambung.png" width="48%" alt="I1 Serial Connection"/>
+  <img src="./IoT5_5C_3_M8/dok/gbr_bukti/I1_hash_kontrak_5C.jpg" width="80%" alt="I1 Contract Verification Hash Check"/>
 </p>
 
 ### I2: Continuous Telemetry (35 Minutes)
