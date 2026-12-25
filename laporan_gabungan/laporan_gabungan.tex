@@ -1,0 +1,512 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{courier}
+\usepackage[a4paper,left=3cm,right=2.5cm,top=3cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,longtable,array}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{seqsplit}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\usepackage{titlesec}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\small\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
+
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\listfigurename}{Daftar Gambar}
+\renewcommand{\listtablename}{Daftar Tabel}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\refname}{Daftar Pustaka}
+
+\DeclareRobustCommand{\berkas}[1]{\nolinkurl{#1}}
+\emergencystretch=3em
+\hbadness=10000
+
+\graphicspath{{./}{ttd/}{gbr_5a/}{gbr_5c/}{gbr_bukti/}{bukti_integrasi/}{../kontrak/bukti_integrasi/}}
+
+\input{nilai_5a}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.4cm}
+{\Large\bfseries TUGAS TEKNOLOGI IoT\par}
+\vspace{0.4cm}
+{\large\bfseries SISTEM IoT TERINTEGRASI UNTUK INFERENSI SENSOR GAS\par}
+\vspace{0.2cm}
+{\normalsize\bfseries LAPORAN AKHIR GABUNGAN KELAS 5A DAN KELAS 5C\par}
+\vspace{0.4cm}
+{\normalsize\bfseries Dosen Pengampu: Ahmad Radhy, S.Si., M.Si.\par}
+
+\vfill
+\includegraphics[width=4.4cm]{logo_its.png}
+\vfill
+
+{\normalsize
+\textbf{Kelas 5A -- Kelompok 1 (Edge, TinyML, dan Firmware ESP32-S3)}\\
+Ahmadin Fatkhurahman -- NRP 2042241015\\
+Revi Azizu Rohman -- NRP 2042241029\\[0.4cm]
+\textbf{Kelas 5C -- Kelompok 3 (Platform Cloud, OTA, dan Pelaporan Otomatis)}\\
+Ilham Zain Muttaqin -- NRP 2042241003\\
+Ahmad Fauzi Abdul Razzaq -- NRP 2042241017\par}
+
+\vfill
+{\normalsize\bfseries
+PRODI D4 TEKNOLOGI REKAYASA INSTRUMENTASI\\[0.1cm]
+DEPARTEMEN TEKNIK INSTRUMENTASI\\[0.1cm]
+FAKULTAS VOKASI\\[0.1cm]
+INSTITUT TEKNOLOGI SEPULUH NOPEMBER\\[0.1cm]
+2026\par}
+\end{titlepage}
+
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\section{Ringkasan Eksekutif Sistem Terintegrasi}
+
+Proyek ini merealisasikan arsitektur ujung ke ujung (\textit{end-to-end}) sistem Electronic Nose (E-Nose) untuk klasifikasi 12 kelas gas pada himpunan data D1 (\textit{Gas Sensor Array Under Flow Modulation}) \citep{uci_d1,ziyatdinov2015}. Kolaborasi terbagi menjadi dua domain tanggung jawab utama yang diikat oleh kontrak komunikasi MQTT v1.0 dan kontrak manifes OTA v1.0:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Sisi Tepi (Kelas 5A, Kelompok 1):} Penyiapan data, pelatihan model Linear Discriminant Analysis dengan regularisasi kovarians (\textit{LDA-shrinkage}), kuantisasi int8, dan pengembangan firmware embedded Rust \texttt{no\_std} pada mikrokontroler ESP32-S3. Firmware menjalankan inferensi lokal, menerbitkan telemetri berkala melalui TLS ke broker HiveMQ Cloud, dan mengelola pembaruan partisi ganda A/B OTA dengan mekanisme pemulihan mandiri (\textit{rollback}).
+  \item \textbf{Sisi Platform (Kelas 5C, Kelompok 3):} Pengembangan aplikasi desktop native berbasis Rust (\texttt{eframe}/\texttt{egui}), basis data lokal \texttt{SQLite} mode WAL, penguraian dan validasi deklaratif \texttt{jsonschema}, penyimpanan surat mati, deduplikasi transaksi \texttt{PRIMARY KEY (device\_id, msg\_id)}, antarmuka dasbor pemantauan operasional D1--D6, server distribusi OTA, serta generator laporan otomatis berbasis Python, \texttt{gnuplot}, dan \LaTeX{}.
+\end{enumerate}
+
+Pengujian integrasi I1 sampai I6 berhasil diselesaikan pada 18 Desember 2026. Pada sesi telemetri kontinu I2 selama $\pm 35$ menit, 2.082 pesan inferensi yang diterbitkan papan diterima dan disimpan lengkap tanpa selisih di basis data 5C (0 penolakan skema). Kampanye OTA I3 berhasil memperbarui firmware papan dari versi 1.0.0 ke 1.0.1 (\texttt{CONFIRMED}), sementara kampanye I4 membuktikan keberhasilan mekanisme rollback otomatis dari versi 1.0.2 gagal ke 1.0.1 (\texttt{ROLLED\_BACK}). Hingga akhir uji ketahanan I6, basis data platform mencatat 4.159 pesan diterima, 0 ditolak, 5 duplikat tertahan, 3.949 baris inferensi bersih, latensi p95 0,890 ms, dan maksimum 2,042 ms.
+
+\section{Sisi Tepi (Kelas 5A) -- Data dan Metodologi TinyML}
+
+\subsection{Kartu Data D1 dan Pembagian Bebas Kebocoran}
+Kami memakai dataset \emph{Gas Sensor Array Under Flow Modulation} \citep{uci_d1,ziyatdinov2015} berlisensi CC BY 4.0. Masukan model diambil dari \berkas{features.csv} di arsip donatur yang memuat \JumlahSeri{} seri waktu dengan \JumlahFitur{} fitur (kolom berpola \berkas{S<j>_...}), terbagi ke dalam 12 kelas analit dan 5 batch harian (4 hari perekaman). Jumlah baris, fitur, batch, dan distribusi kelas dihitung mandiri melalui \berkas{src/muat.py} tanpa nilai hilang (butir K6) dan cocok dengan metadata UCI (butir K8). Sebaran kelas tidak berimbang: kelas \texttt{ace-0.1-eth-1}, \texttt{ace-1}, dan \texttt{ace-1-eth-0.1} masing-masing memiliki 3 sampel, sedangkan kelas \texttt{air} memiliki 8 sampel.
+
+Data dibagi per batch utuh (\textit{Leave-One-Batch-Out}) karena respons sensor terpengaruh hanyutan kondisi harian. Batch terakhir, \BatchUji{} (\JumlahBarisUji{} seri), dibekukan sebagai data uji akhir dan dicatat pada manifes \path{hasil/manifes_uji.json} (SHA-256 diawali \texttt{\ManifesShaPendek}, seed \Seed) pada commit Git \texttt{93bcd66} sebelum proses penyetelan dimulai.
+
+\subsection{Pra-pemrosesan, Model Garis Dasar, dan LDA-Shrinkage}
+Seluruh parameter dideklarasikan di \berkas{src/konfigurasi.yaml} dan versi pustaka dicatat di \berkas{hasil/lingkungan.txt} (Python 3.13, scikit-learn 1.9.1 \citep{pedregosa2011}). Fitur diskalakan menggunakan z-score di dalam \texttt{Pipeline} scikit-learn agar rerata dan simpangan baku dihitung ketat hanya dari lipatan latih. Model garis dasar memakai regresi logistik ($C=1$).
+
+Model utama menerapkan Linear Discriminant Analysis dengan regularisasi penyusutan kovarians (\textit{LDA-shrinkage}) \citep{ledoit2004} guna mencegah singularitas kovarians sampel akibat dimensi fitur (\JumlahFitur) yang melebihi jumlah instans sampel (\JumlahSeri). Nilai shrinkage dioptimasi dari kisi $\{0{,}05; 0{,}1; 0{,}2; 0{,}3; 0{,}5; 0{,}7; 0{,}9\}$ melalui validasi silang bersarang 5-fold \citep{varma2006} dengan nilai akhir terpilih \ShrinkTerpasang.
+
+\subsection{Anggaran Memori dan Ambang Kesetaraan}
+Batas rancangan ditetapkan sejak milestone M1 pada \berkas{src/konfigurasi.yaml}: bobot maksimum \AnggaranBobot{} byte, penyangga kerja maksimum \AnggaranPenyangga{} byte, dan waktu inferensi p95 maksimal \AnggaranWaktu{} ms. Ambang selisih skor per elemen ditetapkan $\le \AcuanAmbangSkor$ tanpa ketidaksepakatan label.
+
+\subsection{Kuantisasi Int8 dan Firmware Embedded Rust}
+Berkas \path{firmware/src/model.rs} dibangkitkan otomatis dari model biner oleh skrip \path{tools/ekspor_bobot.py}. Bobot ditransformasikan ke int8 simetris satu skala per tensor \citep{jacob2018}, sedangkan penskalaan masukan dan akumulasi softmax dihitung pada f32. Kelas yang absen di data latih diberi bias $-10^4$. Biner bobot tersimpan di \path{hasil/bobot_P1.bin} (SHA-256 diawali \texttt{\BobotSha}).
+
+Firmware dikembangkan pada Rust \texttt{no\_std} untuk ESP32-S3 dengan \texttt{esp-hal} 1.1.2, \texttt{rust-mqtt} 0.3.0, dan \texttt{mbedtls-rs} 0.3.0. Modul inferensi (\path{src/inferensi.rs}) diisolasi dari subsistem jaringan. Komunikasi MQTT 5.0 TLS terhubung ke HiveMQ Cloud sesuai kontrak, membawa \texttt{msg\_id} unik, penanda \texttt{synthetic}, dan medan \texttt{cuplikan\_uji}.
+
+\section{Sisi Tepi (Kelas 5A) -- Hasil Pengujian dan Evaluasi}
+
+\subsection{Evaluasi Validasi Silang Bersarang}
+Perbandingan kinerja model utama terhadap garis dasar disajikan pada Tabel \ref{tab:cv_5a_full} dan distribusi lipatan pada Gambar \ref{gbr:lipatan_5a}. Sebaran kedua model saling bertumpang tindih pada ukuran sampel D1 yang kecil.
+
+\begin{table}[htbp]
+\centering
+\caption[Kinerja validasi silang bersarang 5-fold]{Kinerja validasi silang bersarang 5-fold (rerata $\pm$ simpangan baku, nilai min--maks dalam kurung). Sumber: \texttt{hasil/metrik\_P1.json}.}
+\label{tab:cv_5a_full}
+\begin{tabular}{lcc}
+\toprule
+Metrik & LDA-shrinkage (Utama) & Regresi Logistik (Garis Dasar) \\
+\midrule
+Macro-F1 & \MFURerata{} $\pm$ \MFUSb{} (\MFUMin; \MFUMaks) & \MFDRerata{} $\pm$ \MFDSb{} (\MFDMin; \MFDMaks) \\
+Balanced Accuracy & \BAURerata{} $\pm$ \BAUSb{} (\BAUMin; \BAUMaks) & \BADRerata{} $\pm$ \BADSb{} (\BADMin; \BADMaks) \\
+Akurasi (Pelengkap) & \AkURerata{} $\pm$ \AkUSb{} (\AkUMin; \AkUMaks) & \AkDRerata{} $\pm$ \AkDSb{} (\AkDMin; \AkDMaks) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr_5a/skor_per_lipatan.pdf}
+\caption[Macro-F1 tiap lipatan validasi silang]{Macro-F1 tiap lipatan luar validasi silang. Sumber data: \texttt{dat/skor\_lipatan\_batch.dat}; skrip: \texttt{gnuplot/skor\_per\_lipatan.gp}.}
+\label{gbr:lipatan_5a}
+\end{figure}
+
+Dari \CVTotal{} seri gabungan lipatan luar, \CVBenar{} seri terklasifikasi benar (Gambar \ref{gbr:kerancuan_5a} dan Tabel \ref{tab:perkelas_5a}). Kelas \texttt{ace-0.1-eth-1} mengalami salah klasifikasi total menjadi \texttt{eth-1} akibat kemiripan profil sensor pada fraksi analit rendah.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{gbr_5a/matriks_kerancuan.pdf}
+\caption[Matriks kerancuan gabungan]{Matriks kerancuan gabungan lima lipatan luar LDA-shrinkage. Sumber data: \texttt{dat/matriks\_kerancuan.dat}; skrip: \texttt{gnuplot/matriks\_kerancuan.gp}.}
+\label{gbr:kerancuan_5a}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption[Kinerja per kelas dari matriks kerancuan]{Kinerja per kelas dari matriks kerancuan validasi silang. Sumber: \texttt{hasil/matriks\_kerancuan\_utama.csv}.}
+\label{tab:perkelas_5a}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Kelas & $n$ & Presisi & Recall & F1 \\
+\midrule
+\csname @@input\endcsname tabel_per_kelas
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dampak Kuantisasi pada Batch Uji Beku}
+Dari \JumlahBarisUji{} seri batch uji beku \BatchUji{}, model f32 menebak benar \UjiBenarF{} seri, sedangkan model int8 menghasilkan \UjiBenarP{} seri benar (Tabel \ref{tab:kuantisasi_5a_full} dan rincian seri pada Tabel \ref{tab:ujibeku_5a}). Hasil simulasi int8 dan eksekusi fisik papan identik di seluruh sampel.
+
+\begin{table}[htbp]
+\centering
+\caption[Dampak kuantisasi int8 pada batch uji beku]{Dampak kuantisasi int8 pada batch uji beku \BatchUji{} (\JumlahBarisUji{} seri).}
+\label{tab:kuantisasi_5a_full}
+\begin{tabular}{lccc}
+\toprule
+Besaran & Python f32 & Simulasi int8 & Papan ESP32-S3 int8 \\
+\midrule
+Macro-F1 & \MFFUji & \MFSUji & \MFPUji \\
+Balanced Accuracy & \BAFUji & \BASUji & \BAPUji \\
+Ukuran Bobot & \BobotFByte{} B & \BobotQByte{} B & \BobotQByte{} B \\
+Penyangga Kerja & -- & \PenyanggaByte{} B & \PenyanggaByte{} B \\
+Waktu Inferensi p95 & -- & -- & \WaktuPsembilanlima{} $\mu$s \\
+Selisih Skor Maksimal & -- & -- & $\AcuanSelisihMaks$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Prediksi rinci per seri batch uji beku]{Prediksi rinci per seri batch uji beku. Huruf tebal menunjukkan tebakan benar. Sumber: \texttt{hasil/prediksi\_uji\_beku.csv} dan \texttt{hasil/log\_serial\_papan.txt}.}
+\label{tab:ujibeku_5a}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rllll}
+\toprule
+Seri & Acuan & Python f32 & Simulasi int8 & Papan int8 \\
+\midrule
+\csname @@input\endcsname tabel_uji_beku
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Uji Kesetaraan dan Waktu Inferensi di Papan}
+Pengujian \AcuanJumlah{} vektor acuan (mencakup kasus batas ekstrem) membuktikan kesetaraan keluaran: selisih skor maksimum terhadap Python sebesar $\AcuanSelisihMaks$, selisih rerata $\AcuanSelisihRerata$, dan 0 perbedaan label (\AcuanStatus). Pengukuran \WaktuUlangan{} ulangan inferensi pada 240 MHz (Gambar \ref{gbr:waktu_5a}) mencatat nilai median \WaktuMedian{} $\mu$s, p95 \WaktuPsembilanlima{} $\mu$s, dan maksimum \WaktuMaks{} $\mu$s, berada jauh di bawah batas rancangan \AnggaranWaktu{} ms.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{gbr_5a/waktu_inferensi.pdf}
+\caption[Distribusi waktu inferensi papan 5A]{Distribusi kumulatif waktu inferensi papan 5A dari \WaktuUlangan{} ulangan. Sumber data: \texttt{dat/waktu\_inferensi.dat}; skrip: \texttt{gnuplot/waktu\_inferensi.gp}.}
+\label{gbr:waktu_5a}
+\end{figure}
+
+\section{Sisi Platform (Kelas 5C) -- Cloud, Dasbor, OTA, dan Pelaporan}
+
+\subsection{Ingestion MQTT TLS, Validasi Skema, dan Deduplikasi SQLite}
+Platform sisi server dikembangkan menggunakan bahasa Rust dengan antarmuka GUI \texttt{eframe}/\texttt{egui} dan basis data tertanam \texttt{SQLite} mode \textit{Write-Ahead Logging} (WAL). Kredensial jaringan diisolasi pada \path{rahasia.toml} (diabaikan Git). Alur penerimaan data menerapkan tahapan berjenjang:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Pengecekan batas ukuran muatan $\leq 4096$ byte dan format JSON UTF-8 valid.
+  \item Validasi skema deklaratif berbasis crate \texttt{jsonschema} terhadap \path{skema/muatan_v1.0.json}. Muatan gagal dialihkan utuh ke tabel \path{surat_mati} beserta alasan penolakannya (\path{json_tidak_sah}, \path{versi_tidak_dikenal}, \path{medan_hilang}, \path{id_tidak_cocok}, \path{terlalu_besar}).
+  \item Deduplikasi otomatis di tingkat basis data pada tabel \texttt{pesan} dengan batasan unik \path{PRIMARY KEY (device_id, msg_id)}. Duplikasi pesan QoS 1 dibatalkan di tingkat transaksi basis data dan dicatat pada kolom \texttt{duplikat} tabel \path{penghitung_menit}.
+  \item Pelestarian medan \path{schema_version}, \texttt{mode}, dan \texttt{synthetic} apa adanya di seluruh baris tabel telemetri dan kejadian.
+\end{enumerate}
+
+\subsection{Pemantauan Operasional Dasbor (D1--D6)}
+Antarmuka dasbor pemantauan mengimplementasikan visualisasi operasional lengkap:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{D1 \& D2:} Status 3 keadaan perangkat (\texttt{Online}, \texttt{Offline Shutdown}, \texttt{Hilang Kontak}) serta versi firmware dan slot aktif yang dibaca langsung dari muatan telemetri masuk.
+  \item \textbf{D3:} Deret waktu confidence score (\%) dan latensi inferensi (ms) 12 kelas D1 dengan fitur penyaring data sintetis.
+  \item \textbf{D4:} Pemantauan kemajuan kampanye OTA (10 state machine klien, jumlah potongan, dan deteksi mandek $\ge 300$ detik).
+  \item \textbf{D5:} Statistik kesehatan penerimaan (akumulasi pesan diterima, ditolak ke surat mati, dan duplikat dibuang).
+  \item \textbf{D6:} Riwayat alarm aktif dan alarm terselesaikan.
+\end{itemize}
+
+\subsection{Server OTA dan Pembangkitan Laporan Otomatis}
+Server OTA memotong biner firmware per 1.024 byte, menyandikannya ke base64, menghitung SHA-256 per potongan, menerbitkan manifes ke \path{ota/offer}, dan mengalirkan potongan ke \path{ota/chunk} dengan pengendalian laju (\textit{rate limiting}) dan verifikasi ACK. Seluruh riwayat kampanye dicatat ke \path{hasil/registri_firmware.csv}.
+
+Rantai \path{laporan_otomatis/jalankan.sh} mengekstrak data dari SQLite tanpa campur tangan manual: \path{agregasi.py} menyusun berkas \texttt{.dat}, \path{statistik.py} menghasilkan ringkasan deterministik \path{stat.json}, \texttt{gnuplot} merender grafik PDF vektor, \path{bangkit_nilai.py} menyandikan makro \LaTeX{}, dan \texttt{pdflatex -no-shell-escape} mengompilasi laporan berkala di direktori kerja terisolasi. Tab \textbf{Laporan Otomatis} pada GUI mengintegrasikan eksekusi skrip latar belakang, deteksi rentang tanggal otomatis, dan kompilasi laporan akhir.
+
+\section{Hasil dan Pembahasan Integrasi Ujung ke Ujung}
+
+\subsection{Kesehatan Penerimaan dan Inferensi (Sesi I1 dan I2)}
+Pada sesi I1, kontrak MQTT dan OTA diverifikasi memiliki hash SHA-256 yang identik di kedua pihak, dan pesan perdana papan langsung diurai platform tanpa penolakan. Sesi I2 menguji telemetri kontinu $\geq 30$ menit pada firmware 1.0.1 mode replay. Dari \ItTerbit{} pesan inferensi yang diterbitkan papan, seluruh \ItSimpan{} pesan tersimpan utuh di basis data 5C (selisih nol). Distribusi frekuensi prediksi ke-12 kelas D1 cocok 100\% antara pencatatan log serial papan dan basis data server.
+
+\begin{table}[htbp]
+\centering
+\caption[Kinerja penerimaan dan inferensi gabungan]{Kinerja penerimaan dan inferensi gabungan periode integrasi (sumber: \texttt{hasil/stat.json}).}
+\begin{tabularx}{0.92\textwidth}{@{} >{\raggedright\arraybackslash}X r l @{}}
+\toprule
+Indikator Metrik & Nilai & Berkas Sumber \\
+\midrule
+Total pesan diterima (semua topik) & 4.159 & \path{hasil/penghitung_penerimaan.csv} \\
+Total pesan ditolak (surat mati) & 0 & \path{hasil/stat.json} \\
+Laju penolakan skema & 0,00\% & \path{hasil/stat.json} \\
+Duplikat tertahan di basis data & 5 & \path{hasil/penghitung_penerimaan.csv} \\
+Baris inferensi bersih & 3.949 & \path{hasil/stat.json} \\
+Waktu inferensi median & 0,772 ms & \path{dok/dat/latensi_cdf.dat} \\
+Waktu inferensi persentil ke-95 (p95) & 0,890 ms & \path{dok/dat/latensi_cdf.dat} \\
+Waktu inferensi maksimum & 2,042 ms & \path{dok/dat/latensi_cdf.dat} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{gbr_5c/penerimaan.pdf}
+\caption[Kesehatan penerimaan pesan per menit]{Kesehatan penerimaan pesan per menit selama periode integrasi. Sumber data: \texttt{dat/penerimaan.dat}; skrip: \texttt{gnuplot/penerimaan.gp}.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{gbr_5c/latensi_cdf.pdf}
+\caption[Distribusi kumulatif kelatenan telemetri]{Distribusi kumulatif waktu inferensi dari 3.949 sampel telemetri bersih. Sumber data: \texttt{dat/latensi\_cdf.dat}; skrip: \texttt{gnuplot/latensi\_cdf.gp}.}
+\end{figure}
+
+\subsection{Kampanye OTA dan Uji Pemulihan Mandiri (Sesi I3 dan I4)}
+Sesi I3 membuktikan keberhasilan pembaruan normal biner \path{fw_1.0.1.bin} (1.256.704 byte, 1.228 potongan 1.024 byte base64). Papan menerima seluruh potongan, mencocokkan SHA-256 total biner di flash pasif, melakukan restart ke slot A, lulus uji mandiri, dan melapor \texttt{CONFIRMED}. 
+
+Sesi I4 menguji ketahanan terhadap firmware rusak menggunakan varian \path{fw_1.0.2_gagal.bin} (1.256.752 byte, 1.228 potongan). Firmware berhasil diunduh dan diverifikasi hash-nya. Saat boot pertama di slot B, uji mandiri sengaja digagalkan (\path{uji_mandiri_dipaksa_gagal}); papan secara otomatis membatalkan slot B, memulihkan boot ke slot lama A (firmware 1.0.1), dan menerbitkan status \texttt{ROLLED\_BACK} ke platform.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{gbr_5c/ota_timeline.pdf}
+\caption[Diagram waktu kampanye OTA]{Diagram waktu transisi keadaan kampanye OTA pada perangkat \path{g01-b01}. Sumber data: \texttt{dat/ota\_timeline.dat}; skrip: \texttt{gnuplot/ota\_timeline.gp}.}
+\end{figure}
+
+\subsection{Uji Ketahanan Gangguan dan Pemulihan (Sesi I6)}
+Pada sesi I6, tiga skenario gangguan diujikan pada firmware 1.0.3:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Jaringan putus (hotspot HP dimatikan 1 menit):} Papan mencoba menyambung ulang 11 kali dan pulih otomatis dalam $< 1$ menit tanpa restart.
+  \item \textbf{Aplikasi platform dihentikan 1 menit:} Papan terus menerbitkan inferensi. Karena langganan platform memakai sesi non-persisten, 116 pesan yang terbit selama platform mati tidak tersimpan.
+  \item \textbf{Daya papan dicabut paksa 2 menit:} Broker HiveMQ Cloud menerbitkan pesan wasiat setelah keep-alive 60 detik habis, dan dasbor 5C menampilkan status \textbf{Hilang Kontak} dalam $\pm 90$--100 detik. Saat dicolok kembali, papan mengalami 15 kali \texttt{BROWNOUT\_RST} akibat lonjakan arus Wi-Fi sebelum menyala normal via \texttt{POWERON} dan melanjutkan telemetri.
+\end{enumerate}
+
+\section{Keterbatasan dan Rencana Pengembangan}
+
+\subsection{Keterbatasan Kelas 5A (Sisi Tepi)}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Mode operasi fisik langsung (\textit{live}) dengan larik sensor gas dan ADC ADS1115 belum diimplementasikan; seluruh pengujian berjalan dalam mode \textit{replay}.
+  \item Papan mengalami \textit{brownout reset} berulang saat radio Wi-Fi menyala pasca pemadaman daya paksa, memerlukan perbaikan perangkat keras berupa kapasitor cadangan 100--470 $\mu$F pada rel daya.
+  \item Skenario kegagalan OTA T-OTA-02 (hash salah), T-OTA-03 (unduhan terputus), dan T-OTA-05 (gagal boot watchdog) baru diverifikasi di tingkat simulator host laptop.
+\end{enumerate}
+
+\subsection{Keterbatasan Kelas 5C (Sisi Platform)}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Klien MQTT platform masih menggunakan sesi non-persisten (\texttt{clean\_session=true}) dengan \path{client_id} dinamis, menyebabkan pesan telemetri yang terbit saat aplikasi dasbor ditutup tidak tersimpan di broker.
+  \item Pemanggilan \path{subscribe_all} ganda saat inisialisasi dan \texttt{CONNACK} menyebabkan pesan \textit{retained} \path{state/online} terhitung sebagai satu duplikat di awal sesi.
+  \item Uji statistik perbandingan antarperangkat (\path{T-STA-03}) berstatus \textbf{[PERLU VERIFIKASI]} karena pada sesi integrasi hanya tersedia satu unit fisik mikrokontroler (\path{g01-b01}).
+\end{enumerate}
+
+\section{Pernyataan Integritas Bersama}
+
+Seluruh anggota Kelas 5A Kelompok 1 dan Kelas 5C Kelompok 3 menyatakan bahwa:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Pembagian tugas riil dilaksanakan secara transparan: Revi Azizu Rohman (firmware Rust ESP32-S3, pengujian papan, dan OTA client), Ahmadin Fatkhurahman (analisis dataset D1, pelatihan model LDA-shrinkage Python, dan evaluasi metrik), Ilham Zain Muttaqin (arsitektur SQLite WAL, worker MQTT TLS, modul validasi jsonschema, dan logika server OTA), serta Ahmad Fauzi Abdul Razzaq (dasbor desktop egui D1--D6, generator laporan otomatis, skrip uji mandiri 5C, dan dokumentasi).
+  \item Seluruh metrik, grafik, dan tabel diturunkan dari berkas pengujian nyata di repositori tanpa manipulasi angka.
+  \item Keterbatasan teknis dan butir yang belum selesai telah dilaporkan secara jujur dan terbuka.
+  \item Seluruh repositori, kode program, dan arsip penyerahan bebas dari kredensial, kata sandi, token, maupun kunci privat.
+\end{enumerate}
+
+\vspace{0.8cm}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\toprule
+\textbf{Perwakilan Kelas 5A (Kelompok 1)} & \textbf{Perwakilan Kelas 5C (Kelompok 3)} \\
+\midrule
+Revi Azizu Rohman (NRP 2042241029) & Ilham Zain Muttaqin (NRP 2042241003) \\
+\includegraphics[height=1.4cm]{ttd/ttd_revi_azizu_rohman.png} &
+\includegraphics[height=1.4cm]{ttd/ttd_ilham_zain_muttaqin.png} \\
+\midrule
+Ahmadin Fatkhurahman (NRP 2042241015) & Ahmad Fauzi Abdul Razzaq (NRP 2042241017) \\
+\includegraphics[height=1.4cm]{ttd/ttd_ahmadin_fatkhurahman.png} &
+\includegraphics[height=1.4cm]{ttd/ttd_ahmad_fauzi_abdul_razzaq.png} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{referensi}
+
+\newpage
+\appendix
+
+\section{Berita Acara Integrasi I1 sampai I6 (Dokumentasi Penuh)}
+\label{lamp:ba_lengkap}
+
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+
+\IfFileExists{lampiran_ba.tex}{\input{lampiran_ba}}{
+Dokumen berita acara lengkap dimuat dari berkas lampiran\_ba.tex.
+}
+
+\newpage
+\section{Matriks Pengujian Bersama}
+
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+
+\begingroup
+\footnotesize
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{1.5cm} @{}}
+\caption{Matriks pengujian Kelas 5A (Tabel C.1).}\label{tbl:matriks_5a}\\
+\toprule
+\textbf{Kode} & \textbf{Yang Diuji} & \textbf{Berkas Bukti} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kode} & \textbf{Yang Diuji} & \textbf{Berkas Bukti} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+T-DAT-01 & Hash unduhan cocok & \path{data/checksums.sha256} & LULUS \\
+T-DAT-02 & Verifikasi jumlah baris D1 & \path{data/kartu_data_D1.md} & LULUS \\
+T-DAT-03 & Sebaran target 12 kelas D1 & \path{data/kartu_data_D1.md} & LULUS \\
+T-VAL-01 & Pembagian bebas bocor per batch & \path{hasil/manifes_uji.json} & LULUS \\
+T-VAL-02 & Manifes dibekukan sebelum tuning & Riwayat commit \texttt{93bcd66} & LULUS \\
+T-VAL-03 & Penskalaan di dalam lipatan & \path{src/praproses.py} & LULUS \\
+T-VAL-04 & Hasil deterministik seed tetap & \path{hasil/metrik_P1.json} & LULUS \\
+T-MOD-01 & Evaluasi garis dasar vs utama & \path{hasil/skor_per_lipatan.csv} & LULUS \\
+T-MOD-02 & Metrik per lipatan tersimpan & \path{hasil/skor_per_lipatan.csv} & LULUS \\
+T-MOD-03 & Anggaran memori dipenuhi & \path{firmware/src/model.rs} & LULUS \\
+T-INF-01 & Uji 100 vektor acuan di papan & \path{hasil/log_serial_papan.txt} & LULUS \\
+T-INF-02 & Kasus batas disertakan & \path{hasil/vektor_acuan.csv} & LULUS \\
+T-INF-03 & Waktu inferensi 1000 ulangan & \path{hasil/waktu_inferensi.csv} & LULUS \\
+T-MQTT-01 & Telemetri diterima tanpa tolak & \path{hasil/penghitung_penerimaan.csv} & LULUS \\
+T-MQTT-02 & Laju publikasi dibatasi 1 Hz & Log serial papan & LULUS \\
+T-MQTT-03 & Pesan wasiat will terbit & Rekaman broker & LULUS \\
+T-OTA-01 & OTA normal IDLE s.d. CONFIRMED & \path{hasil/log_serial_ota.txt} & LULUS \\
+T-OTA-04 & Uji mandiri gagal memicu rollback & \path{hasil/log_serial_ota.txt} & LULUS \\
+T-RPL-01 & Mode replay berjalan penuh & \path{hasil/log_serial_integrasi.txt} & LULUS \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\footnotesize
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{1.5cm} @{}}
+\caption{Matriks pengujian Kelas 5C (Tabel C.2).}\label{tbl:matriks_5c_gabung}\\
+\toprule
+\textbf{Kode} & \textbf{Yang Diuji} & \textbf{Berkas Bukti} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kode} & \textbf{Yang Diuji} & \textbf{Berkas Bukti} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+T-ING-01 & Muatan bukan JSON ditolak & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+T-ING-02 & Versi skema asing ditolak & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+T-ING-03 & Medan wajib hilang ditolak & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+T-ING-04 & Device ID beda topik ditolak & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+T-ING-05 & Ukuran $>4096$ byte ditolak & \path{hasil/surat_mati_contoh.csv} & LULUS \\
+T-MQTT-04 & Deduplikasi QoS 1 SQLite & \path{hasil/bukti_dedup.log} & LULUS \\
+T-DB-01 & Kunci primer unik di skema & \path{platform/basisdata/skema.sql} & LULUS \\
+T-DB-02 & Penyaringan data sintetis & \path{laporan_otomatis/tools/agregasi.py} & LULUS \\
+T-DB-03 & Kueri agregasi waktu & \path{laporan_otomatis/query/ringkasan.sql} & LULUS \\
+T-DSH-01 & Dasbor 3 keadaan perangkat & \path{gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg} & LULUS \\
+T-DSH-02 & Versi firmware dari telemetri & \path{gbr_bukti/I3_dasbor_5C_v101.png} & LULUS \\
+T-DSH-03 & Kemajuan OTA terpantau & \path{gbr_bukti/I3_ota_5C_confirmed.png} & LULUS \\
+T-OTS-01 & Manifes sesuai kontrak OTA & \path{hasil/registri_firmware.csv} & LULUS \\
+T-OTS-02 & Pemotongan biner konsisten & \path{hasil/registri_firmware.csv} & LULUS \\
+T-OTS-03 & Riwayat gagal tercatat & \path{hasil/registri_firmware.csv} & LULUS \\
+T-STA-01 & Statistik terisi data nyata & \path{hasil/stat.json} & LULUS \\
+T-STA-02 & Angka PDF cocok hitungan .dat & \path{kontrak/berita_acara_integrasi_I5.md} & LULUS \\
+T-STA-03 & Uji komparasi antarperangkat & Hanya tersedia 1 papan [PERLU VERIFIKASI] & BELUM \\
+T-REP-01 & Rantai satu perintah & \path{laporan_otomatis/jalankan.sh} & LULUS \\
+T-REP-02 & Hash stat.json identik & \path{hasil/bukti_reprod.log} & LULUS \\
+T-REP-03 & Halaman metadata lengkap & \path{hasil/laporan_20261217.pdf} & LULUS \\
+T-SEC-01 & Sanitasi karakter khusus & \path{hasil/bukti_keamanan.log} & LULUS \\
+T-SEC-02 & Perintah shell tidak dieksekusi & \path{hasil/bukti_keamanan.log} & LULUS \\
+T-SEC-03 & Kompilasi -no-shell-escape & \path{laporan_otomatis/jalankan.sh} & LULUS \\
+T-SEC-04 & Bebas kredensial di repo & \path{hasil/bukti_keamanan.log} & LULUS \\
+\end{longtable}
+\endgroup
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Matriks pengujian integrasi bersama 5A dan 5C (Tabel C.3).}
+\label{tbl:matriks_integrasi_gabung}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{6.0cm} >{\raggedright\arraybackslash}p{1.4cm} @{}}
+\toprule
+\textbf{Kode} & \textbf{Yang Diuji} & \textbf{Berkas Bukti} & \textbf{Status} \\
+\midrule
+I1 & Kontrak diperiksa silang & \path{kontrak/berita_acara_integrasi_I1.md} & LULUS \\
+I2 & Telemetri kontinu $\geq 30$ menit & \path{kontrak/berita_acara_integrasi_I2.md} & LULUS \\
+I3 & Kampanye OTA sukses & \path{kontrak/berita_acara_integrasi_I3_I4.md} & LULUS \\
+I4 & Kampanye OTA rollback & \path{kontrak/berita_acara_integrasi_I3_I4.md} & LULUS \\
+I5 & Laporan otomatis data nyata & \path{kontrak/berita_acara_integrasi_I5.md} & LULUS \\
+I6 & Ketahanan dan pemulihan & \path{kontrak/berita_acara_integrasi_I6.md} & LULUS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\newpage
+\section{Bukti Visual Antarmuka Dasbor}
+
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{gbr_bukti/I1_hash_kontrak_5C.jpg}
+\caption{Verifikasi hash SHA-256 berkas kontrak MQTT dan OTA di sisi platform 5C (sesi I1).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{gbr_bukti/I2_dasbor_5C_akhir.jpg}
+\caption{Tampilan dasbor pemantauan 5C pada akhir sesi telemetri kontinu 35 menit (I2).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{gbr_bukti/I3_ota_5C_confirmed.png}
+\caption{Tampilan tab Server OTA saat kampanye pembaruan mencapai status CONFIRMED (I3).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{gbr_bukti/I3_dasbor_5C_v101.png}
+\caption{Dasbor pemantauan menampilkan pembaruan versi firmware 1.0.1 dari telemetri (I3).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{gbr_bukti/I4_ota_5C_rolled_back.jpg}
+\caption{Tab Server OTA menampilkan status ROLLED\_BACK akibat kegagalan uji mandiri (I4).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{gbr_bukti/I4_dasbor_5C_setelah_rollback.jpg}
+\caption{Dasbor memastikan perangkat kembali beroperasi pada firmware 1.0.1 slot A (I4).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg}
+\caption{Dasbor mendeteksi status Hilang Kontak dan alarm saat daya dicabut paksa (I6).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{gbr_bukti/Tambahan_Otomasi_laporan.png}
+\caption{Penambahan tab Laporan Otomatis pada GUI Platform 5C untuk eksekusi jalankan.sh.}
+\end{figure}
+
+\end{document}

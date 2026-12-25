@@ -1,0 +1,639 @@
+﻿% DIBANGKITKAN tools/buat_lampiran_ba.py, jangan diedit tangan
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% dari kontrak/berita_acara_integrasi_I1.md
+\clearpage
+\subsection{Berita Acara Integrasi I1 --- Pemeriksaan Silang Kontrak}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tanggal & Jumat, 18 Desember 2026 \\
+Jam & $\pm$04.45--05.00 WIB (cek kontrak), pesan pertama diterima $\pm$04.59 WIB \\
+Peserta 5A (Kelompok 1) & Revi Azizu Rohman (2042241029), Ahmadin Fatkhurahman (2042241015) \\
+Peserta 5C (Kelompok 3) & Ilham Zain Muttaqin (2042241003), Ahmad Fauzi Abdul Razzaq (2042241017) \\
+Versi kontrak & \berkas{kontrak_mqtt_v1.0.md} v1.0 dan \berkas{kontrak_ota_v1.0.md} v1.0 (dibekukan 18 Des 2026) \\
+Tenant / perangkat & \texttt{a1-c3} / \texttt{g01-b01} (ESP32-S3) \\
+Broker & HiveMQ Cloud, MQTT 5 over TLS port 8883. Papan pakai akun \berkas{hardware_side}, platform pakai \berkas{software_side} \\
+Platform & GUI E-Nose · Platform 5C (egui, SQLite) milik 5C Kelompok 3 \\
+\end{longtable}
+
+\subsubsection{1. Kontrak identik}
+
+SHA-256 kedua berkas kontrak dihitung di laptop 5A dan laptop 5C dengan \texttt{certutil\ -hashfile\ ...\ SHA256}:
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}@{}}
+\toprule\noalign{}
+Berkas & 5A & 5C \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\berkas{kontrak_mqtt_v1.0.md} & \texttt{\seqsplit{a9e381dfdc8dbc3965c697f361a8d8d9f0216cba07bec05fd41b2eec8c037359}} & sama \\
+\berkas{kontrak_ota_v1.0.md} & \texttt{\seqsplit{91fc5e8ed188fa356046b049e684d058426d99ab2f2e57c7d9430e3417be7344}} & sama \\
+\end{longtable}
+
+Bukti: \berkas{bukti_integrasi/I1_hash_kontrak_5A.png}, \berkas{bukti_integrasi/I1_hash_kontrak_5C.jpg}.
+
+\subsubsection{2. Pesan contoh diurai platform}
+
+Papan dinyalakan dan tersambung ke broker (\berkas{bukti_integrasi/I1_serial_tersambung.png}). Pesan
+\berkas{state/online}, \berkas{telemetry/inference}, dan \berkas{telemetry/health} dari \texttt{g01-b01} langsung diterima dan
+ditampilkan dasbor 5C (perangkat, versi firmware, slot, mode, tabel inferensi). Tidak ada pesan masuk
+surat mati.
+
+\subsubsection{3. Perbedaan tafsir}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}@{}}
+\toprule\noalign{}
+No & Temuan & Penyelesaian \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Testing.md 5C menyebut selisih pesan bisa karena QoS 0, padahal \berkas{telemetry/inference} di kontrak QoS 1 & Disepakati: inference QoS 1, jadi selisih (kalau ada) dijelaskan dari putus koneksi / dedup, bukan QoS 0 \\
+2 & Testing.md 5C menyebut papan memakai kredensial yang sama dengan \berkas{rahasia.toml} 5C & Disepakati sesuai kontrak: papan \berkas{hardware_side}, platform \berkas{software_side} \\
+\end{longtable}
+
+\subsubsection{Kesimpulan}
+
+I1 \textbf{LULUS}: kontrak identik di kedua repo, pesan dari papan diurai platform 5C tanpa penolakan.
+
+\subsubsection{Tanda tangan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}@{}}
+\toprule\noalign{}
+5A Kelompok 1 & Tanda tangan & 5C Kelompok 3 & Tanda tangan \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Revi Azizu Rohman (2042241029) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_revi_azizu_rohman.png}} & Ilham Zain Muttaqin (2042241003) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ilham_zain_muttaqin.png}} \\
+Ahmadin Fatkhurahman (2042241015) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ahmadin_fatkhurahman.png}} & Ahmad Fauzi Abdul Razzaq (2042241017) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ahmad_fauzi_abdul_razzaq.png}} \\
+\end{longtable}
+
+% dari kontrak/berita_acara_integrasi_I2.md
+\clearpage
+\subsection{Berita Acara Integrasi I2 --- Telemetri Kontinu \texorpdfstring{$\geq$}{>=} 30 Menit}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tanggal & Jumat, 18 Desember 2026 \\
+Jam (jam laptop 5A) & 04.58 WIB (papan nyala) sampai 05.33 WIB (kabel dicabut), $\pm$35 menit \\
+Peserta 5A (Kelompok 1) & Revi Azizu Rohman (2042241029), Ahmadin Fatkhurahman (2042241015) \\
+Peserta 5C (Kelompok 3) & Ilham Zain Muttaqin (2042241003), Ahmad Fauzi Abdul Razzaq (2042241017) \\
+Versi kontrak & \berkas{kontrak_mqtt_v1.0.md} v1.0 \\
+Tenant / perangkat & \texttt{a1-c3} / \texttt{g01-b01}, firmware 1.0.1, slot A, mode replay \\
+Platform & GUI E-Nose · Platform 5C (egui, SQLite) milik 5C Kelompok 3 \\
+\end{longtable}
+
+\subsubsection{1. Jumlah pesan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}@{}}
+\toprule\noalign{}
+Besaran & Sisi 5A (log serial) & Sisi 5C (dasbor) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\berkas{telemetry/inference} & \textbf{2.082} terbit (baris \texttt{{[}Data{]}} di log, tiap baris ditulis setelah PUBACK) & \textbf{2.082} tersimpan (jumlah Distribusi Kelas D1) \\
+Semua jenis pesan & tidak dicatat per jenis di log & 2.157 diterima (dasbor = jumlah \berkas{hasil/penghitung_penerimaan_5c_I2.csv}) \\
+Ditolak skema (surat mati) & --- & 0 \\
+Duplikat dibuang & --- & 1 \\
+Putus / reconnect & 0 (sekali sambung, tanpa publish gagal) & --- \\
+\end{longtable}
+
+Jumlah per kelas juga sama persis di kedua sisi:
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.105\linewidth}>{\raggedright\arraybackslash}p{0.105\linewidth}>{\raggedright\arraybackslash}p{0.105\linewidth}>{\raggedright\arraybackslash}p{0.105\linewidth}>{\raggedright\arraybackslash}p{0.105\linewidth}>{\raggedright\arraybackslash}p{0.105\linewidth}>{\raggedright\arraybackslash}p{0.105\linewidth}@{}}
+\toprule\noalign{}
+Kelas & 5A & 5C & & Kelas & 5A & 5C \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+eth-0.1 & 215 & 215 & & ace-0.1-eth-0.1 & 179 & 179 \\
+eth-0.3 & 180 & 180 & & ace-0.1-eth-0.3 & 144 & 144 \\
+eth-1 & 251 & 251 & & ace-0.3-eth-0.1 & 216 & 216 \\
+ace-0.1 & 216 & 216 & & ace-0.1-eth-1 & 36 & 36 \\
+ace-0.3 & 179 & 179 & & ace-1-eth-0.1 & 71 & 71 \\
+ace-1 & 107 & 107 & & air & 288 & 288 \\
+\end{longtable}
+
+\subsubsection{2. Penjelasan selisih}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Inference: selisih 0} (2.082 terbit = 2.082 tersimpan).
+\item
+  \textbf{2.157 -- 2.082 = 75 pesan lain}, cocok dengan data per menit 5C:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    1 pesan di menit 05.00 WIB (jam 5C), sebelum papan nyala = \berkas{state/online} retained dari sesi sebelumnya
+  \item
+    1 \berkas{state/online} online saat papan tersambung
+  \item
+    $\pm$72 \berkas{telemetry/health} (tiap 30 detik selama $\pm$35 menit)
+  \item
+    1 pesan di menit 05.38 WIB (jam 5C), setelah inference terakhir = pesan wasiat offline
+  \end{itemize}
+\item
+  \textbf{1 duplikat} tercatat di menit 05.00 WIB bareng 1 pesan diterima, sebelum papan nyala. Jadi itu pesan
+  retained yang sama dikirim broker dua kali, karena platform 5C berlangganan dua kali (sebelum loop dan
+  lagi saat CONNACK, \berkas{platform/src/mqtt.rs}). Yang kedua dibuang aturan V7 (dedup \texttt{device\_id,\ msg\_id}).
+\end{itemize}
+
+\subsubsection{3. Catatan}
+
+\begin{itemize}
+\tightlist
+\item
+  Jam laptop 5C sekitar 3 menit lebih cepat dari jam laptop 5A (inferensi terakhir: 05.33 di jam 5A,
+  05.36.40 di dasbor 5C). Jumlah pesan tidak terpengaruh.
+\item
+  Papan baru ditandai "Hilang Kontak" di dasbor 5C sekitar 90 detik setelah kabel dicabut
+  (terakhir 05.38.10 jam 5C). Itu waktu broker menunggu keep-alive habis (1,5 $\times$ 60 s) sebelum menerbitkan
+  pesan wasiat, sesuai perilaku MQTT.
+\item
+  Alarm "Hilang Kontak" yang muncul di D6 berasal dari pencabutan kabel di akhir sesi, bukan gangguan.
+\end{itemize}
+
+\subsubsection{4. Kendala}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}@{}}
+\toprule\noalign{}
+No & Kendala & Ditangani \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Platform 5C belum punya tombol ekspor CSV & 5C (diekspor pakai skrip dari \berkas{penghitung_menit} di \berkas{platform.db}) \\
+3 & Platform 5C berlangganan dua kali tiap sambung, jadi pesan retained terhitung duplikat & 5C (saran: subscribe cukup saat CONNACK) \\
+2 & Log serial 5A tidak mencatat pesan health, jadi jumlah semua jenis pesan cuma ada di sisi 5C & 5A (dicatat sebagai keterbatasan) \\
+\end{longtable}
+
+\subsubsection{Bukti}
+
+\begin{itemize}
+\tightlist
+\item
+  \berkas{hasil/log_serial_integrasi.txt} (SHA-256 \texttt{\seqsplit{fe4eaa40eeef5bb131a1dc8b7bd29f14c974d555db507dc5290c51d1aa162d59}})
+\item
+  \berkas{kontrak/bukti_integrasi/I2_serial_akhir.png}, \berkas{kontrak/bukti_integrasi/I2_dasbor_5C_akhir.jpg}
+\item
+  \berkas{hasil/penghitung_penerimaan_5c_I2.csv} (ekspor \berkas{penghitung_menit} platform 5C, jam laptop 5C dalam UTC; 22.00 UTC = 05.00 WIB)
+\item
+  \berkas{kontrak/bukti_integrasi/I2_laporan_otomatis_5C_20261217.pdf} (laporan otomatis 5C: 2.157 diterima, 0 ditolak, 1 duplikat, 2.082 baris inferensi)
+\end{itemize}
+
+\subsubsection{Kesimpulan}
+
+I2 \textbf{LULUS}: telemetri kontinu $\pm$35 menit tanpa putus, tidak ada pesan ditolak, jumlah inference yang
+terbit dan tersimpan sama persis.
+
+\subsubsection{Tanda tangan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}@{}}
+\toprule\noalign{}
+5A Kelompok 1 & Tanda tangan & 5C Kelompok 3 & Tanda tangan \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Revi Azizu Rohman (2042241029) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_revi_azizu_rohman.png}} & Ilham Zain Muttaqin (2042241003) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ilham_zain_muttaqin.png}} \\
+Ahmadin Fatkhurahman (2042241015) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ahmadin_fatkhurahman.png}} & Ahmad Fauzi Abdul Razzaq (2042241017) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ahmad_fauzi_abdul_razzaq.png}} \\
+\end{longtable}
+
+% dari kontrak/berita_acara_integrasi_I3_I4.md
+\clearpage
+\subsection{Berita Acara Integrasi I3 dan I4 --- Kampanye OTA}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tanggal & Jumat, 18 Desember 2026 \\
+Jam (jam laptop 5C) & I3: kampanye \texttt{ota-20261217-230939} mulai 06.09 WIB; I4: kampanye \texttt{ota-20261217-232753} mulai 06.27 WIB \\
+Peserta 5A (Kelompok 1) & Revi Azizu Rohman (2042241029), Ahmadin Fatkhurahman (2042241015) \\
+Peserta 5C (Kelompok 3) & Ilham Zain Muttaqin (2042241003), Ahmad Fauzi Abdul Razzaq (2042241017) \\
+Versi kontrak & \berkas{kontrak_ota_v1.0.md} v1.0 (Lampiran B) \\
+Tenant / perangkat & \texttt{a1-c3} / \texttt{g01-b01} (ESP32-S3) \\
+Server OTA & menu Firmware OTA di GUI E-Nose · Platform 5C \\
+Setelan kampanye & potongan 1024 B base64, tunggu \berkas{ota/ack} tiap potongan, timeout unduh 1800 s, timeout uji mandiri 120 s \\
+Firmware awal & 1.0.0 (kode 0), slot factory, di-flash lewat USB sebelum uji \\
+\end{longtable}
+
+\subsubsection{1. I3 --- pembaruan sukses (1.0.0 \texorpdfstring{$\rightarrow$}{->} 1.0.1)}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Berkas & \berkas{fw_1.0.1.bin}, 1.256.704 byte, 1.228 potongan, SHA-256 \texttt{\seqsplit{e1091c6595a8e454728c98be280f8e4cde06331bdd7c5775b0c27ee0f1251656}} \\
+Manifes & \berkas{fw_version} 1.0.1, \berkas{fw_version_code} 1, \berkas{min_fw_version_code} 0, \berkas{allow_downgrade} false \\
+Urutan keadaan (log papan) & IDLE \texorpdfstring{$\rightarrow$}{->} OFFERED \texorpdfstring{$\rightarrow$}{->} DOWNLOADING (19 laporan kemajuan tiap 64 potongan) \texorpdfstring{$\rightarrow$}{->} VERIFYING \texorpdfstring{$\rightarrow$}{->} READY\_TO\_BOOT \texorpdfstring{$\rightarrow$}{->} REBOOTING \texorpdfstring{$\rightarrow$}{->} \emph{(restart)} \texorpdfstring{$\rightarrow$}{->} SELF\_TEST \texorpdfstring{$\rightarrow$}{->} CONFIRMED \\
+Uji mandiri & 100 vektor acuan lulus (selisih maks 1,86e-9, beda label 0), MQTT tersambung \\
+Hasil di platform 5C & CONFIRMED, 1228/1228 potongan, perangkat tampil FW 1.0.1 slot A \\
+Ack terakhir & \texttt{seq=1227\ diterima=true\ hash\_ok=true} \\
+\end{longtable}
+
+\textbf{I3 LULUS.}
+
+\subsubsection{2. I4 --- pembaruan gagal uji mandiri (1.0.1 \texorpdfstring{$\rightarrow$}{->} 1.0.2, kembali ke 1.0.1)}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Berkas & \berkas{fw_1.0.2_gagal.bin}, 1.256.752 byte, 1.228 potongan, SHA-256 \texttt{\seqsplit{d8312a73c7439a0d1408899530b9df71c6c0ef3144c1c3c60ed1914113bec66d}} \\
+Cara dibuat gagal & dibangun dengan \texttt{PAKSA\_GAGAL\_UJI\_MANDIRI\ =\ true} (\berkas{firmware/src/pengaturan.rs}), firmware normal memakai \texttt{false} \\
+Manifes & \berkas{fw_version} 1.0.2, \berkas{fw_version_code} 2, \berkas{min_fw_version_code} 1, \berkas{allow_downgrade} false \\
+Urutan keadaan (log papan) & IDLE \texorpdfstring{$\rightarrow$}{->} OFFERED \texorpdfstring{$\rightarrow$}{->} DOWNLOADING \texorpdfstring{$\rightarrow$}{->} VERIFYING \texorpdfstring{$\rightarrow$}{->} READY\_TO\_BOOT \texorpdfstring{$\rightarrow$}{->} REBOOTING \texorpdfstring{$\rightarrow$}{->} \emph{(restart ke 1.0.2 slot B)} \texorpdfstring{$\rightarrow$}{->} uji mandiri gagal \berkas{uji_mandiri_dipaksa_gagal}, slot B ditandai invalid, slot A dipilih lagi \texorpdfstring{$\rightarrow$}{->} \emph{(restart ke 1.0.1 slot A)} \texorpdfstring{$\rightarrow$}{->} lapor ROLLED\_BACK \\
+Hasil di platform 5C & ROLLED\_BACK, alasan \berkas{uji_mandiri_dipaksa_gagal}, perangkat tetap FW 1.0.1 slot A, telemetri jalan lagi \\
+\end{longtable}
+
+\textbf{I4 LULUS.}
+
+\subsubsection{3. Ringkasan platform 5C}
+
+Laporan otomatis 5C setelah kedua kampanye (\berkas{bukti_integrasi/I3_I4_laporan_otomatis_5C.pdf}):
+1 perangkat terkonfirmasi, 1 rollback, 3.361 pesan diterima, 0 ditolak, 2 duplikat. Duplikat ke-2
+muncul saat papan tersambung ulang setelah reboot I3, dengan penyebab yang sama seperti di I2
+(pesan \berkas{state/online} retained diterima dua kali karena platform berlangganan dua kali).
+
+\subsubsection{4. Catatan dan kendala}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}@{}}
+\toprule\noalign{}
+No & Catatan & Ditangani \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Kecepatan unduh $\pm$0,6--0,8 detik per potongan karena tiap potongan menunggu ack bolak-balik lewat HiveMQ; 1.228 potongan $\pm$13--17 menit & dicatat; timeout unduh dinaikkan ke 1800 s \\
+2 & Setelan awal di server 5C (\berkas{min_fw_version_code} 1, timeout unduh 300 s, tanpa tunggu ack) akan membuat kampanye gagal; diubah sebelum mulai & 5A + 5C \\
+3 & Firmware 1.0.2 (sengaja gagal) tidak sempat lapor SELF\_TEST karena gagal sebelum Wi-Fi nyala; status ROLLED\_BACK dilaporkan firmware 1.0.1 setelah kembali & sesuai rancangan \\
+4 & Skenario hash salah (T-OTA-02), unduhan terputus (T-OTA-03), dan gagal boot (T-OTA-05) belum diuji di papan & butir terbuka \\
+\end{longtable}
+
+\subsubsection{Bukti}
+
+\begin{itemize}
+\tightlist
+\item
+  \berkas{hasil/log_serial_ota.txt} (SHA-256 \texttt{\seqsplit{50a9ac0a29f03942cd1727b75931b25dc3e28e2de54fa78af8b58132f3a06d98}})
+\item
+  \berkas{kontrak/bukti_integrasi/I3_serial_confirmed.png}, \berkas{I3_ota_5C_confirmed.png}, \berkas{I3_dasbor_5C_v101.png}
+\item
+  \berkas{kontrak/bukti_integrasi/I4_serial_rolled_back.png}, \berkas{I4_ota_5C_rolled_back.jpg}, \berkas{I4_dasbor_5C_setelah_rollback.jpg}
+\item
+  \berkas{kontrak/bukti_integrasi/I3_I4_laporan_otomatis_5C.pdf}
+\end{itemize}
+
+\subsubsection{Tanda tangan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}@{}}
+\toprule\noalign{}
+5A Kelompok 1 & Tanda tangan & 5C Kelompok 3 & Tanda tangan \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Revi Azizu Rohman (2042241029) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_revi_azizu_rohman.png}} & Ilham Zain Muttaqin (2042241003) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ilham_zain_muttaqin.png}} \\
+Ahmadin Fatkhurahman (2042241015) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ahmadin_fatkhurahman.png}} & Ahmad Fauzi Abdul Razzaq (2042241017) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ahmad_fauzi_abdul_razzaq.png}} \\
+\end{longtable}
+
+% dari kontrak/berita_acara_integrasi_I5.md
+\clearpage
+\subsection{Berita Acara Integrasi I5 --- Laporan PDF atas Data Nyata}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tanggal & Jumat, 18 Desember 2026 \\
+Peserta 5A (Kelompok 1) & Revi Azizu Rohman (2042241029), Ahmadin Fatkhurahman (2042241015) \\
+Peserta 5C (Kelompok 3) & Ilham Zain Muttaqin (2042241003), Ahmad Fauzi Abdul Razzaq (2042241017) \\
+Versi kontrak & \berkas{kontrak_mqtt_v1.0.md} v1.0, \berkas{kontrak_ota_v1.0.md} v1.0 \\
+Perangkat & \texttt{g01-b01} (ESP32-S3), mode replay \\
+Rantai laporan & \berkas{laporan_otomatis/jalankan.sh} milik 5C: \berkas{agregasi.py} \texorpdfstring{$\rightarrow$}{->} \berkas{statistik.py} \texorpdfstring{$\rightarrow$}{->} \berkas{bangkit_nilai.py} \texorpdfstring{$\rightarrow$}{->} gnuplot \texorpdfstring{$\rightarrow$}{->} LaTeX \\
+Periode data & 17--18 Desember 2026 (UTC), mencakup sesi I2, I3, dan I4 \\
+PDF & \berkas{laporan_20261217.pdf} dibangkitkan 2026-12-17T23:45:10Z (06.45 WIB), salinan di \berkas{bukti_integrasi/I3_I4_laporan_otomatis_5C.pdf} \\
+\end{longtable}
+
+\subsubsection{1. Angka di PDF}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Besaran & Nilai di PDF \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Jumlah perangkat & 1 \\
+Pesan diterima & 3.361 \\
+Ditolak (surat mati) & 0 \\
+Duplikat dibuang & 2 \\
+Laju penolakan & 0,00 \% \\
+Baris inferensi masuk perhitungan & 3.190 \\
+Baris dikecualikan (sintetis / di luar rentang) & 0 \\
+Waktu inferensi median / p95 / maks & 0,772 / 0,885 / 2,042 ms \\
+Kampanye OTA & 1 terkonfirmasi, 1 rollback \\
+SHA-256 \berkas{stat.json} (awal) & \texttt{6ec84f02…} pada PDF sesi I2, \texttt{16ad1ed6…} pada PDF ini \\
+\end{longtable}
+
+\subsubsection{2. Cocok dengan data lain}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Pemeriksaan & Hasil \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Kampanye OTA di PDF vs berita acara I3/I4 & cocok: 1 CONFIRMED (\texttt{ota-20261217-230939}), 1 ROLLED\_BACK (\texttt{ota-20261217-232753}) \\
+Ditolak 0 di PDF vs dasbor 5C & cocok \\
+Duplikat 2 di PDF vs dasbor 5C & cocok (1 saat I2, 1 saat papan sambung ulang setelah reboot I3) \\
+Bagian I2 dari periode ini vs \berkas{hasil/penghitung_penerimaan_5c_I2.csv} & cocok: PDF sesi I2 (\berkas{laporan_20261217.pdf} 22:46Z) mencatat 2.157 diterima, 2.082 baris inferensi, sama dengan CSV dan log serial papan \\
+Data sintetis tersaring & papan mengirim \texttt{synthetic:\ false} di semua pesan; PDF mencatat 0 baris sintetis dikecualikan \\
+\end{longtable}
+
+\subsubsection{3. Hitungan manual atas berkas .dat}
+
+5C mengirim empat berkas \texttt{.dat} hasil \berkas{jalankan.sh} (18 Des 2026). Salinannya disimpan di
+\berkas{kontrak/bukti_integrasi/I5_dat_5C/}. Perintah di bawah dijalankan pada salinan itu (path diganti ke
+folder salinan), lalu hasilnya dibandingkan dengan angka PDF:
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible]
+python -c "r=[l.split() for l in open('laporan_otomatis/dat/penerimaan.dat') if l.strip()];print('diterima',sum(int(x[2]) for x in r),'ditolak',sum(int(x[3]) for x in r),'duplikat',sum(int(x[4]) for x in r))"
+python -c "v=sorted(float(l.split()[0]) for l in open('laporan_otomatis/dat/latensi_cdf.dat') if l.strip());n=len(v);print('baris',n,'median',v[(n-1)//2],'p95',v[int(0.95*(n-1))],'maks',v[-1])"
+python -c "print('jumlah kelas',sum(int(l.split()[2]) for l in open('laporan_otomatis/dat/inferensi_kelas.dat') if l.strip()))"
+\end{lstlisting}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}@{}}
+\toprule\noalign{}
+Besaran & Hitungan manual \texttt{.dat} & PDF & Cocok? \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Diterima & 3.361 & 3.361 & ya \\
+Ditolak & 0 & 0 & ya \\
+Duplikat & 2 & 2 & ya \\
+Baris latensi & 3.190 & 3.190 & ya \\
+Median / p95 / maks latensi (ms) & 0,772 / 0,885 / 2,042 & 0,772 / 0,885 / 2,042 & ya \\
+Jumlah inferensi per kelas & 3.190 & 3.190 & ya \\
+\end{longtable}
+
+Berkas \berkas{penerimaan.dat} berisi 86 baris per menit. Berkas \berkas{ota_timeline.dat} berisi 45 baris yang
+membentuk dua rangkaian unduh terpisah (sekitar detik 0--1.095 dan 1.095--1.916), sesuai dengan dua
+kampanye OTA di I3 dan I4. Jumlah per kelas di \berkas{inferensi_kelas.dat} untuk tiap kelas lebih besar
+atau sama dengan jumlah kelas yang sama di I2, sesuai karena periodenya mencakup I2.
+
+\subsubsection{4. Catatan}
+
+\begin{itemize}
+\tightlist
+\item
+  Latensi di PDF (median 0,772 ms) lebih besar dari angka papan di laporan 5A (median 0,640 ms). Angka
+  papan diukur 1.000 kali berturut-turut sebelum Wi-Fi nyala, sedangkan angka PDF berasal dari
+  \berkas{latensi_inferensi_us} tiap pesan saat Wi-Fi dan MQTT aktif. Selisih ini wajar dan dua-duanya di bawah
+  batas 10 ms.
+\item
+  Jumlah total 3.190 baris inferensi mencakup I2 (2.082 baris), sesi setelah papan di-flash ulang, dan
+  sesi I3/I4. Di luar I2, log serial papan tidak mencakup seluruh periode, jadi pencocokan terbit vs
+  tersimpan untuk sisa periode tidak dilakukan.
+\end{itemize}
+
+\subsubsection{Kesimpulan}
+
+Rantai laporan 5C berjalan atas data nyata periode I2--I4 dan angkanya konsisten dengan dasbor, CSV, log
+serial papan, dan berita acara I2/I3/I4. Hitungan manual atas keempat berkas \texttt{.dat} (bagian 3) cocok
+dengan semua angka di PDF. I5 dinyatakan \textbf{LULUS}.
+
+\subsubsection{Tanda tangan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}@{}}
+\toprule\noalign{}
+5A Kelompok 1 & Tanda tangan & 5C Kelompok 3 & Tanda tangan \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Revi Azizu Rohman (2042241029) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_revi_azizu_rohman.png}} & Ilham Zain Muttaqin (2042241003) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ilham_zain_muttaqin.png}} \\
+Ahmadin Fatkhurahman (2042241015) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ahmadin_fatkhurahman.png}} & Ahmad Fauzi Abdul Razzaq (2042241017) & \raisebox{-0.4\height}{\includegraphics[height=1.1cm]{ttd/ttd_ahmad_fauzi_abdul_razzaq.png}} \\
+\end{longtable}
+
+% dari kontrak/berita_acara_integrasi_I6.md
+\clearpage
+\subsection{Berita Acara Integrasi I6 --- Uji Ketahanan dan Pemulihan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tanggal & Jumat, 18 Desember 2026, 07.37--07.57 WIB (jam laptop 5A) \\
+Peserta 5A (Kelompok 1) & Revi Azizu Rohman (2042241029), Ahmadin Fatkhurahman (2042241015) \\
+Peserta 5C (Kelompok 3) & Ilham Zain Muttaqin (2042241003), Ahmad Fauzi Abdul Razzaq (2042241017) \\
+Versi kontrak & \berkas{kontrak_mqtt_v1.0.md} v1.0 \\
+Tenant / perangkat & \texttt{a1-c3} / \texttt{g01-b01} (ESP32-S3), mode replay \\
+Firmware & 1.0.3 (kode 3), slot factory, di-flash lewat USB sebelum uji. Bedanya dengan 1.0.1 hanya SSID Wi-Fi (pindah ke hotspot HP) dan nomor versi. biner \berkas{fw_1.0.3.bin} 1.256.672 byte, SHA-256 \texttt{\seqsplit{8b83b4ce12850ebb1538d36f64979aca82660ce90783134786499dde748d3d85}} (dibuat dengan \texttt{espflash\ save-image} dari build yang di-flash; berkasnya tidak disertakan karena memuat kredensial) \\
+Jaringan papan & hotspot HP 2,4 GHz, broker HiveMQ Cloud (TLS 8883) \\
+Platform & GUI E-Nose · Platform 5C \\
+\end{longtable}
+
+Jam di tabel memakai jam laptop 5A. Jam laptop 5C lebih cepat sekitar 2,5--3 menit (sama seperti di I2),
+jadi menit di berkas 5C digeser --3 menit saat dicocokkan.
+
+\subsubsection{1. Urutan gangguan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Jam & Kejadian \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+07.37 & Papan boot, uji acuan lulus, Wi-Fi + MQTT tersambung, inference mulai terkirim \\
+07.42 & Hotspot HP dimatikan (gangguan 1) \\
+07.43 & Hotspot dinyalakan lagi \\
+07.46 & Aplikasi platform 5C ditutup (gangguan 2) \\
+07.47 & Aplikasi platform 5C dibuka lagi \\
+07.50 & Kabel USB papan dicabut (gangguan 3) \\
+07.52 & Kabel USB dicolok lagi \\
+$\pm$07.54 & Papan tersambung lagi dan kirim data \\
+\end{longtable}
+
+\subsubsection{2. Hasil per gangguan}
+
+\paragraph{Gangguan 1 --- jaringan diputus}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Yang terjadi & Papan mendeteksi \texttt{Wi-Fi\ terputus}, mencoba lagi 11 kali (\texttt{NoAccessPointFound}). Begitu hotspot hidup, \texttt{Wi-Fi\ tersambung} \texorpdfstring{$\rightarrow$}{->} satu publish gagal \texttt{NetworkError} \texorpdfstring{$\rightarrow$}{->} sesi MQTT lama dibuang \texorpdfstring{$\rightarrow$}{->} sambung ulang \texorpdfstring{$\rightarrow$}{->} \texttt{TLS\ +\ MQTT\ tersambung}. Tidak ada restart. \\
+Lama tanpa data di 5C & sekitar 80 detik (menit 07.42 dan 07.43 hanya 19 + 23 pesan, normal 62 per menit) \\
+Lama pulih setelah hotspot hidup & kurang dari 1 menit, tanpa campur tangan \\
+Data hilang & Sangat sedikit. Selama koneksi putus, papan tidak membuat inference baru (replay berhenti dan lanjut dari sampel berikutnya). Yang hilang hanya pesan yang sudah ditulis ke soket sebelum papan sadar jaringan putus: 2 tercatat di log setelah baris \texttt{Wi-Fi\ terputus}, ditambah 1 yang gagal \texttt{NetworkError}. \\
+\end{longtable}
+
+\paragraph{Gangguan 2 --- platform/broker dihentikan}
+
+Broker dipegang HiveMQ Cloud, jadi tidak bisa dimatikan oleh kedua kelompok. Sebagai gantinya sisi
+penerima yang dihentikan: aplikasi platform 5C ditutup lalu dibuka lagi.
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Yang terjadi & Papan tidak terpengaruh dan terus kirim tiap detik (log papan tanpa peringatan). Di 5C, menit 07.46 hanya 23 pesan, menit 07.47 kosong, menit 07.48 33 pesan + 2 duplikat. \\
+Lama tanpa data di 5C & sekitar 2 menit, lebih lama dari jeda tutup--buka yang dicatat ($\pm$1 menit) karena aplikasi butuh waktu untuk jalan dan berlangganan lagi \\
+Lama pulih setelah aplikasi dibuka & langsung menerima lagi begitu berlangganan \\
+Data hilang & Sebagian besar dari total 116 inference yang hilang (bagian 3). Pesan yang terbit saat aplikasi tertutup tidak disimpan broker untuk 5C, karena langganan 5C tidak memakai sesi persisten. \\
+Duplikat & 2 duplikat di menit 07.48 berasal dari pesan \texttt{state} retained yang diterima dua kali saat aplikasi berlangganan ulang (perilaku yang sama tercatat di I2). \\
+\end{longtable}
+
+\paragraph{Gangguan 3 --- papan dimatikan paksa}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.630\linewidth}@{}}
+\toprule\noalign{}
+Butir & Isi \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Yang terjadi & Setelah kabel dicabut, dasbor 5C menampilkan \textbf{Hilang Kontak} sekitar 90--100 detik kemudian (pesan will dari broker, keep-alive 60 s). Menit 07.51 berisi 1 pesan, yaitu will itu. \\
+Setelah dicolok lagi & Papan \textbf{reset 15 kali berturut-turut karena \berkas{BROWNOUT_RST}}. Reset selalu terjadi saat radio Wi-Fi mulai menyala, yaitu saat arus naik. Setelah reset \texttt{POWERON} papan boot normal, tersambung, dan kirim data lagi. \\
+Lama tanpa data di 5C & sekitar 4 menit (menit 07.52 dan 07.53 kosong), padahal papan dicabut sekitar 2 menit. Selisihnya karena brownout berulang. \\
+Data hilang & Tidak ada pesan yang hilang di jalan. Selama papan mati, inference memang tidak dibuat. Pada mode live, pembacaan sensor selama papan mati tidak akan ada. \\
+\end{longtable}
+
+\subsubsection{3. Jumlah pesan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}>{\raggedright\arraybackslash}p{0.292\linewidth}@{}}
+\toprule\noalign{}
+Besaran & Angka & Sumber \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Inference terkirim papan sebelum dicabut & 695 (293 sebelum hotspot mati + 402 setelah pulih) & \berkas{hasil/log_serial_I6.txt} \\
+Inference terkirim papan setelah dicolok (sampai log dihentikan) & 160 & \berkas{hasil/log_serial_I6.txt} \\
+Inference tersimpan 5C sebelum sesi I6 & 3.190 & \berkas{kontrak/bukti_integrasi/I5_dat_5C/inferensi_kelas.dat} \\
+Inference tersimpan 5C saat papan dicabut (SS 07.52) & 3.769 \texorpdfstring{$\rightarrow$}{->} bertambah \textbf{579} & \berkas{kontrak/bukti_integrasi/I6_dasbor_5C_papan_dicabut.jpg} \\
+\textbf{Inference tidak tersimpan sebelum dicabut} & \textbf{695 -- 579 = 116} & \\
+Inference tersimpan 5C setelah sesi & 3.949 \texorpdfstring{$\rightarrow$}{->} bertambah 180 setelah SS & \berkas{kontrak/bukti_integrasi/I6_dat_5C/inferensi_kelas.dat} \\
+Pesan diterima 5C selama sesi (semua topik) & 4.159 -- 3.361 = 798, ditolak 0, duplikat +3 & \berkas{I6_dat_5C/penerimaan.dat} \\
+\end{longtable}
+
+Tambahan 180 setelah SS lebih besar dari 160 baris di log papan karena papan masih jalan beberapa saat
+setelah perekaman log dihentikan.
+
+Rincian 116 inference yang hilang: hampir semuanya terjadi saat aplikasi 5C ditutup (gangguan 2, papan
+tetap kirim sekitar 2 menit). Pada gangguan 1 yang hilang hanya beberapa pesan. Tanpa nomor urut per
+pesan di sisi 5C, pembagian persisnya antara gangguan 1 dan 2 tidak bisa dihitung, hanya totalnya.
+
+Angka di bagian ini dihitung ulang oleh \berkas{tools/analisis_i6.py} (keluaran \berkas{hasil/ringkasan_i6.json} dan
+\berkas{hasil/penerimaan_5c_i6.csv}, per menit dengan jam 5C dan jam yang sudah digeser).
+
+\subsubsection{4. Laporan PDF 5C setelah sesi}
+
+\berkas{kontrak/bukti_integrasi/I6_laporan_otomatis_5C.pdf} (dibangkitkan 01.04.42 UTC): 3.949 baris masuk
+perhitungan, 0 dikecualikan, 4.159 diterima, 0 ditolak, 5 duplikat, latensi median 0,772 ms / p95 0,890 ms
+/ maks 2,042 ms, OTA 1 terkonfirmasi 1 rollback. Hitungan manual atas \texttt{.dat} di \berkas{I6_dat_5C/} cocok semua
+(diterima 4.159, ditolak 0, duplikat 5, 3.949 baris latensi, median/p95/maks 0,772/0,890/2,042,
+jumlah per kelas 3.949).
+
+\subsubsection{5. Temuan dan penanganan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}@{}}
+\toprule\noalign{}
+No & Temuan & Pihak & Usulan penanganan \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Papan brownout berulang setelah dicolok lagi & 5A & kabel USB data yang pendek dan tebal atau port laptop lain, kapasitor 100--470 $\mu$F di jalur 3V3/5V papan; bisa juga menyalakan Wi-Fi dengan daya pancar lebih rendah saat boot \\
+2 & Pesan yang terbit saat platform 5C tertutup hilang & 5C & berlangganan dengan sesi persisten (\berkas{clean_session=false}, client id tetap, QoS 1) supaya broker menyimpan pesan selama aplikasi tertutup \\
+3 & Papan tidak menyimpan pesan saat koneksi putus, pesan QoS 1 yang belum di-ack tidak dikirim ulang setelah sambung lagi & 5A & antrian kecil di RAM untuk pesan yang belum di-ack, dikirim ulang dengan flag DUP setelah sambung lagi (penting untuk mode live) \\
+4 & Retained \texttt{state} terhitung duplikat saat berlangganan ulang & 5C & sama dengan temuan I2: abaikan pesan retained yang sudah tersimpan, jangan dihitung duplikat \\
+\end{longtable}
+
+\subsubsection{6. Butir yang belum selesai}
+
+\begin{itemize}
+\tightlist
+\item
+  Broker tidak bisa dimatikan sungguhan (HiveMQ Cloud), diganti menghentikan platform 5C.
+\item
+  Jam pasti tiap gangguan dicatat manual per menit; log serial papan tidak punya cap waktu per baris.
+\end{itemize}
+
+\subsubsection{Bukti}
+
+\begin{itemize}
+\tightlist
+\item
+  \berkas{hasil/log_serial_I6.txt} (SHA-256 \texttt{\seqsplit{bc463e0b882d4b9513f5fb93cee7d3857458f598a44b7b285a4e18081c492b44}}), ringkasannya \berkas{hasil/log_serial_I6.csv}
+\item
+  \berkas{kontrak/bukti_integrasi/I6_dasbor_5C_papan_dicabut.jpg}
+\item
+  \berkas{kontrak/bukti_integrasi/I6_laporan_otomatis_5C.pdf}
+\item
+  \berkas{kontrak/bukti_integrasi/I6_dat_5C/} (penerimaan, latensi\_cdf, inferensi\_kelas, ota\_timeline)
+\item
+  \berkas{hasil/ringkasan_i6.json}, \berkas{hasil/penerimaan_5c_i6.csv}
+\end{itemize}
+
+\subsubsection{Kesimpulan}
+
+Ketiga gangguan sudah dijalankan dan dicatat. Papan pulih sendiri dari jaringan putus (\textless{} 1 menit) dan
+dari mati paksa (sekitar 4 menit karena brownout). Platform 5C pulih begitu aplikasi dibuka lagi.
+Data yang hilang: 116 inference, hampir semuanya saat platform 5C tertutup. \textbf{I6 dinyatakan LULUS
+dengan catatan} (broker diganti platform, temuan 1--4).
+
+\subsubsection{Tanda tangan}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}>{\raggedright\arraybackslash}p{0.210\linewidth}@{}}
+\toprule\noalign{}
+5A Kelompok 1 & Tanda tangan & 5C Kelompok 3 & Tanda tangan \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Revi Azizu Rohman (2042241029) & & Ilham Zain Muttaqin (2042241003) & \\
+Ahmadin Fatkhurahman (2042241015) & & Ahmad Fauzi Abdul Razzaq (2042241017) & \\
+\end{longtable}
