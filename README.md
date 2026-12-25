@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/Database-SQLite%20WAL-blue?style=flat-square&logo=sqlite" alt="SQLite"/>
   <img src="https://img.shields.io/badge/GUI-egui-darkblue?style=flat-square" alt="egui"/>
   <img src="https://img.shields.io/badge/Reports-LaTeX%20%2B%20gnuplot-teal?style=flat-square" alt="LaTeX"/>
+  <img src="https://img.shields.io/badge/Final%20Report-35%20Pages%20PDF-success?style=flat-square" alt="Report"/>
 </p>
 
 An end-to-end electronic nose (e-nose) system built in **Rust** for real-time 12-class gas classification. The project combines bare-metal TinyML inference on an ESP32-S3 with a native desktop monitoring platform (`egui`), featuring live MQTT telemetry over TLS, fail-safe dual-slot A/B OTA updates with automated rollback, and a reproducible reporting pipeline powered by `gnuplot` and LaTeX.
@@ -17,12 +18,20 @@ Trained on the benchmark **UCI Gas Sensor Array Under Flow Modulation** dataset 
 
 ---
 
+## Final Consolidated Report
+
+The complete, unabridged 35-page joint final report is available in the repository root:
+* **PDF Document:** [`laporan_gabungan.pdf`](./laporan_gabungan.pdf)
+* **LaTeX Source & Assets:** [`laporan_gabungan/`](./laporan_gabungan/) (compilable via `pdflatex` + `bibtex`)
+
+---
+
 ## Team Collaboration
 
 | Class & Role | Members | Core Responsibilities & Stack | Directory |
 | :--- | :--- | :--- | :--- |
 | **Class 5A (Group 1)**<br>Edge & TinyML | Revi Azizu Rohman (2042241029)<br>Ahmadin Fatkhurahman (2042241015) | • Dataset D1 training (Python LDA-shrinkage)<br>• int8 model quantization<br>• ESP32-S3 bare-metal firmware (`no_std` Rust)<br>• MQTT publisher & dual-slot OTA client with rollback | [`IoT5_5A_1_M8/`](./IoT5_5A_1_M8/) |
-| **Class 5C (Group 3)**<br>Platform & Reporting | Ahmad Fauzi Abdul Razzaq (2042241017)<br>Ilham Zain Muttaqin (2042241003) | • MQTT ingestion & JSON schema validation<br>• Message deduplication & dead-letter queue (SQLite WAL)<br>• Native desktop monitoring dashboard (`egui`)<br>• OTA server & automated reporting (`gnuplot` + LaTeX) | [`IoT5_5C_3_M8/`](./IoT5_5C_3_M8/) |
+| **Class 5C (Group 3)**<br>Platform & Reporting | Ahmad Fauzi Abdul Razzaq (2042241017)<br>Ilham Zain Muttaqin (2042241003) | • MQTT ingestion & JSON schema validation<br>• Message deduplication & dead-letter queue (SQLite WAL)<br>• Native desktop monitoring dashboard (`egui`)<br>• OTA server, GUI report generator & automated LaTeX reporting | [`IoT5_5C_3_M8/`](./IoT5_5C_3_M8/) |
 
 ---
 
@@ -83,6 +92,13 @@ A test firmware (`fw_1.0.2_gagal.bin`) with an intentional self-test failure was
   <img src="./IoT5_5C_3_M8/dok/gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg" width="95%" alt="I6 Power Cut Alarm"/>
 </p>
 
+### Additional Feature: In-App Automated Report Generator
+The desktop GUI includes a dedicated **Laporan Otomatis** tab that synchronizes SQLite WAL transactions, automatically extracts dataset date bounds via `Semua Data (DB)`, executes `jalankan.sh` asynchronously, compiles both periodic and final LaTeX documents, and provides one-click PDF inspection buttons.
+
+<p align="center">
+  <img src="./IoT5_5C_3_M8/dok/gbr_bukti/Tambahan_Otomasi_laporan.png" width="95%" alt="In-App Automated Report Generator"/>
+</p>
+
 ---
 
 ## Repository Structure
@@ -106,6 +122,17 @@ A test firmware (`fw_1.0.2_gagal.bin`) with an intentional self-test failure was
 │   ├── uji_5c.sh        # Automated test verification script
 │   └── README.md        # Technical documentation for 5C
 │
+├── laporan_gabungan/    # Unified joint final academic report (Classes 5A & 5C)
+│   ├── gbr_5a/          # Gnuplot vectors and figures from Class 5A
+│   ├── gbr_5c/          # Gnuplot vectors and figures from Class 5C
+│   ├── gbr_bukti/       # Interface and terminal screenshots
+│   ├── ttd/             # Digital signatures of all 4 team members
+│   ├── lampiran_ba.tex  # Full integration minutes documentation (I1-I6)
+│   ├── laporan_gabungan.tex # Master LaTeX document
+│   ├── referensi.bib    # Consolidated bibliography
+│   └── nilai_5a.tex     # Injected benchmark metrics
+│
+├── laporan_gabungan.pdf # Final compiled 35-page collaborative report
 └── README.md            # Overarching project documentation (this file)
 ```
 
@@ -133,8 +160,18 @@ cp rahasia.example.toml rahasia.toml
 # Launch the native egui dashboard
 cargo run --manifest-path platform/Cargo.toml
 
-# Generate the automated LaTeX & gnuplot report (run via Git Bash on Windows)
+# Generate the automated LaTeX & gnuplot report via CLI (Git Bash on Windows)
 cd laporan_otomatis && ./jalankan.sh 2026-12-17 2026-12-18
+```
+*Note:* The report generation pipeline can also be triggered directly from the GUI under the **Laporan Otomatis** tab.
+
+### Compiling the Unified Final Report
+```bash
+cd laporan_gabungan
+pdflatex -interaction=nonstopmode -no-shell-escape laporan_gabungan.tex
+bibtex laporan_gabungan
+pdflatex -interaction=nonstopmode -no-shell-escape laporan_gabungan.tex
+pdflatex -interaction=nonstopmode -no-shell-escape laporan_gabungan.tex
 ```
 
 ---
