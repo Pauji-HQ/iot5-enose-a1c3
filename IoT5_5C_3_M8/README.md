@@ -69,6 +69,7 @@
 - **Gambar 8:** `dok/gbr_bukti/I4_ota_5C_rolled_back.jpg` (sesi I4).
 - **Gambar 9:** `dok/gbr_bukti/I4_dasbor_5C_setelah_rollback.jpg` (sesi I4).
 - **Gambar 10:** `dok/gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg` (sesi I6).
+- **Gambar 11 (`gbr:tambahan_otomasi`):** `dok/gbr_bukti/Tambahan_Otomasi_laporan.png` (penambahan fitur otomatisasi laporan pada GUI).
 
 ## 5. Daftar Butir yang Belum Selesai
 

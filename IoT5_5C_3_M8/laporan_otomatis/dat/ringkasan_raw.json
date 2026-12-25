@@ -1,9 +1,221 @@
 {
   "periode_awal": "2026-12-17",
-  "periode_akhir": "2026-12-18",
+  "periode_akhir": "2026-12-24",
   "jumlah_perangkat": 1,
-  "baris_dipakai": 3949,
+  "jumlah_menit_aktif": 230,
+  "baris_dipakai": 9635,
   "baris_dikecualikan": 0,
+  "latensi_rerata_ms": 0.792,
+  "skor_rerata_persen": 100.0,
   "ota_berhasil": 1,
-  "ota_rollback": 1
+  "ota_rollback": 2,
+  "total_alarm": 50,
+  "alarm_aktif": 2,
+  "total_surat_mati": 0,
+  "kelas_detail": [
+    {
+      "label": "eth-0.1",
+      "jumlah": 1003
+    },
+    {
+      "label": "eth-0.3",
+      "jumlah": 840
+    },
+    {
+      "label": "eth-1",
+      "jumlah": 1167
+    },
+    {
+      "label": "ace-0.1",
+      "jumlah": 998
+    },
+    {
+      "label": "ace-0.3",
+      "jumlah": 827
+    },
+    {
+      "label": "ace-1",
+      "jumlah": 493
+    },
+    {
+      "label": "ace-0.1-eth-0.1",
+      "jumlah": 829
+    },
+    {
+      "label": "ace-0.1-eth-0.3",
+      "jumlah": 658
+    },
+    {
+      "label": "ace-0.3-eth-0.1",
+      "jumlah": 1001
+    },
+    {
+      "label": "ace-0.1-eth-1",
+      "jumlah": 163
+    },
+    {
+      "label": "ace-1-eth-0.1",
+      "jumlah": 332
+    },
+    {
+      "label": "air",
+      "jumlah": 1324
+    }
+  ],
+  "ota_detail": [
+    {
+      "device_id": "g01-b01",
+      "campaign_id": "ota-20261217-230939",
+      "state": "CONFIRMED",
+      "chunk_diterima": 1228,
+      "chunk_total": 1228,
+      "alasan": "-"
+    },
+    {
+      "device_id": "g01-b01",
+      "campaign_id": "ota-20261217-232753",
+      "state": "ROLLED_BACK",
+      "chunk_diterima": 1228,
+      "chunk_total": 1228,
+      "alasan": "uji_mandiri_dipaksa_gagal"
+    },
+    {
+      "device_id": "g01-b01",
+      "campaign_id": "ota-20261221-041224",
+      "state": "ROLLED_BACK",
+      "chunk_diterima": 1228,
+      "chunk_total": 1228,
+      "alasan": "gagal_boot_berulang"
+    },
+    {
+      "device_id": "g01-b01",
+      "campaign_id": "ota-20261221-045815",
+      "state": "DOWNLOADING",
+      "chunk_diterima": 384,
+      "chunk_total": 1228,
+      "alasan": "-"
+    }
+  ],
+  "alarm_detail": [
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "AKTIF",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "ota_mandek",
+      "tingkat": "kritis",
+      "status": "AKTIF",
+      "pesan": "OTA g01-b01 mandek di state DOWNLOADING selama 300s"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    },
+    {
+      "device_id": "g01-b01",
+      "sumber": "platform",
+      "jenis": "hilang_kontak",
+      "tingkat": "kritis",
+      "status": "Selesai",
+      "pesan": "Perangkat g01-b01 hilang kontak"
+    }
+  ]
 }

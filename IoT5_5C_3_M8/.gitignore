@@ -1,0 +1,12 @@
+rahasia.toml
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+platform.db*
+target/
+laporan_otomatis/dat/
+laporan_otomatis/gbr/
+laporan_otomatis/nilai.tex

@@ -17,9 +17,11 @@ use ota::{
     load_firmware_bin, spawn_ota_campaign, OtaAckPayload, OtaCampaignParams, OtaFirmwareFile,
     OtaUiEvent, ServerOtaState, SharedOtaAck,
 };
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
+use std::thread;
 use std::time::{Duration, Instant};
 use validasi::Validasi;
 
@@ -27,6 +29,7 @@ use validasi::Validasi;
 pub enum AppPage {
     Dashboard,
     FirmwareOta,
+    LaporanOtomatis,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -34,6 +37,23 @@ pub enum DashboardSubTab {
     Inferences,
     DeadLetters,
     Alarms,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ReportStatus {
+    Idle,
+    Running,
+    Success,
+    Failed,
+}
+
+pub enum ReportUiEvent {
+    Finished {
+        ok: bool,
+        log: String,
+        pdf_path: Option<PathBuf>,
+        dok_pdf_path: Option<PathBuf>,
+    },
 }
 
 pub struct EdgeAiApp {
@@ -45,6 +65,8 @@ pub struct EdgeAiApp {
     tx_ota_ui: Sender<OtaUiEvent>,
     rx_ota_ui: Receiver<OtaUiEvent>,
     shared_ota_ack: SharedOtaAck,
+    tx_report_ui: Sender<ReportUiEvent>,
+    rx_report_ui: Receiver<ReportUiEvent>,
     current_page: AppPage,
     sub_tab: DashboardSubTab,
     exclude_synthetic: bool,
@@ -69,7 +91,165 @@ pub struct EdgeAiApp {
     ota_total_chunks: usize,
     ota_last_ack: Option<OtaAckPayload>,
     ota_error_message: Option<String>,
+    report_awal: String,
+    report_akhir: String,
+    report_copy_root_hasil: bool,
+    report_compile_dok: bool,
+    report_sync_dok_assets: bool,
+    report_status: ReportStatus,
+    report_log: String,
+    report_last_pdf: Option<PathBuf>,
+    report_last_dok_pdf: Option<PathBuf>,
     logo_texture: Option<egui::TextureHandle>,
+}
+
+fn find_bash_executable() -> String {
+    #[cfg(target_os = "windows")]
+    {
+        let candidates = [
+            r"C:\Program Files\Git\bin\bash.exe",
+            r"C:\Program Files (x86)\Git\bin\bash.exe",
+            r"C:\Git\bin\bash.exe",
+        ];
+        for c in candidates {
+            if Path::new(c).exists() {
+                return c.to_string();
+            }
+        }
+        "bash".to_string()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        "bash".to_string()
+    }
+}
+
+fn resolve_laporan_dir() -> Option<PathBuf> {
+    if Path::new("laporan_otomatis/jalankan.sh").exists() {
+        Some(PathBuf::from("laporan_otomatis"))
+    } else if Path::new("../laporan_otomatis/jalankan.sh").exists() {
+        Some(PathBuf::from("../laporan_otomatis"))
+    } else {
+        None
+    }
+}
+
+fn resolve_dok_dir() -> Option<PathBuf> {
+    if Path::new("dok/laporan.tex").exists() {
+        Some(PathBuf::from("dok"))
+    } else if Path::new("../dok/laporan.tex").exists() {
+        Some(PathBuf::from("../dok"))
+    } else {
+        None
+    }
+}
+
+fn copy_dir_files(src: &Path, dst: &Path, ext: &str) {
+    if std::fs::create_dir_all(dst).is_err() {
+        return;
+    }
+    if let Ok(entries) = std::fs::read_dir(src) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.is_file() && p.extension().and_then(|s| s.to_str()) == Some(ext) {
+                if let Some(name) = p.file_name() {
+                    let _ = std::fs::copy(&p, dst.join(name));
+                }
+            }
+        }
+    }
+}
+
+fn run_cmd_step(dir: &Path, program: &str, args: &[&str], log_buf: &mut String) -> bool {
+    log_buf.push_str(&format!("\n[{}] {} {}\n", dir.display(), program, args.join(" ")));
+    match Command::new(program).current_dir(dir).args(args).output() {
+        Ok(out) => {
+            if out.status.success() {
+                log_buf.push_str("OK\n");
+                true
+            } else {
+                let stdout = String::from_utf8_lossy(&out.stdout);
+                let stderr = String::from_utf8_lossy(&out.stderr);
+                if !stdout.is_empty() {
+                    log_buf.push_str(&stdout);
+                }
+                if !stderr.is_empty() {
+                    log_buf.push_str(&stderr);
+                }
+                log_buf.push_str(&format!("Gagal: {}\n", out.status));
+                false
+            }
+        }
+        Err(e) => {
+            log_buf.push_str(&format!("Gagal menjalankan '{}': {}\n", program, e));
+            false
+        }
+    }
+}
+
+fn resolve_db_arg(berkas: &str) -> String {
+    let p = Path::new(berkas);
+    if let Ok(abs) = std::fs::canonicalize(p) {
+        let s = abs.to_string_lossy().to_string();
+        let cleaned = s.strip_prefix(r"\\?\").unwrap_or(&s);
+        return cleaned.replace('\\', "/");
+    }
+    berkas.replace('\\', "/")
+}
+
+fn detect_db_date_range(db: &Db) -> Option<(String, String)> {
+    let conn = db.lock().ok()?;
+    let (min_ts, max_ts): (Option<i64>, Option<i64>) = conn
+        .query_row(
+            "SELECT MIN(ts_terima), MAX(ts_terima) FROM pesan",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .ok()?;
+    let min_dt = chrono::DateTime::from_timestamp_millis(min_ts?)?;
+    let max_dt = chrono::DateTime::from_timestamp_millis(max_ts?)?;
+    Some((
+        min_dt.format("%Y-%m-%d").to_string(),
+        max_dt.format("%Y-%m-%d").to_string(),
+    ))
+}
+
+fn find_latest_report_pdf(dir: &Path) -> Option<PathBuf> {
+    let entries = std::fs::read_dir(dir).ok()?;
+    let mut best: Option<(std::time::SystemTime, PathBuf)> = None;
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if let Some(name) = p.file_name().and_then(|s| s.to_str()) {
+            if name.starts_with("laporan_") && name.ends_with(".pdf") {
+                if let Ok(meta) = entry.metadata() {
+                    if let Ok(mtime) = meta.modified() {
+                        if best.as_ref().is_none_or(|(t, _)| mtime > *t) {
+                            best = Some((mtime, p));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    best.map(|(_, p)| p)
+}
+
+fn open_pdf_external(path: &Path) {
+    let path_str = path.to_string_lossy().to_string();
+    #[cfg(target_os = "windows")]
+    {
+        let _ = Command::new("cmd")
+            .args(["/C", "start", "", &path_str])
+            .spawn();
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let _ = Command::new("xdg-open").arg(&path_str).spawn();
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = Command::new("open").arg(&path_str).spawn();
+    }
 }
 
 impl EdgeAiApp {
@@ -88,7 +268,14 @@ impl EdgeAiApp {
             };
 
         let (tx_ota_ui, rx_ota_ui) = channel::<OtaUiEvent>();
+        let (tx_report_ui, rx_report_ui) = channel::<ReportUiEvent>();
         let shared_ota_ack: SharedOtaAck = Arc::new(Mutex::new(None));
+
+        let now_utc = chrono::Utc::now();
+        let default_awal = (now_utc - chrono::TimeDelta::days(1))
+            .format("%Y-%m-%d")
+            .to_string();
+        let default_akhir = now_utc.format("%Y-%m-%d").to_string();
 
         let mut app = Self {
             cfg: None,
@@ -99,6 +286,8 @@ impl EdgeAiApp {
             tx_ota_ui,
             rx_ota_ui,
             shared_ota_ack: Arc::clone(&shared_ota_ack),
+            tx_report_ui,
+            rx_report_ui,
             current_page: AppPage::Dashboard,
             sub_tab: DashboardSubTab::Inferences,
             exclude_synthetic: true,
@@ -123,6 +312,17 @@ impl EdgeAiApp {
             ota_total_chunks: 0,
             ota_last_ack: None,
             ota_error_message: None,
+            report_awal: default_awal,
+            report_akhir: default_akhir,
+            report_copy_root_hasil: true,
+            report_compile_dok: true,
+            report_sync_dok_assets: false,
+            report_status: ReportStatus::Idle,
+            report_log: String::new(),
+            report_last_pdf: None,
+            report_last_dok_pdf: resolve_dok_dir()
+                .map(|d| d.join("laporan.pdf"))
+                .filter(|p| p.exists()),
             logo_texture,
         };
 
@@ -159,6 +359,10 @@ impl EdgeAiApp {
             if let Ok(snap) = muat_snapshot(&conn, &cfg, app.exclude_synthetic) {
                 app.snapshot = snap;
             }
+        }
+        if let Some((awal_db, akhir_db)) = detect_db_date_range(&db_conn) {
+            app.report_awal = awal_db;
+            app.report_akhir = akhir_db;
         }
 
         let secret = match SecretConfig::load() {
@@ -200,6 +404,165 @@ impl EdgeAiApp {
             }
         }
         self.last_refresh = Instant::now();
+    }
+
+    fn start_report_generation(&mut self, ctx: &egui::Context) {
+        let Some(ref cfg) = self.cfg else {
+            return;
+        };
+        let Some(laporan_dir) = resolve_laporan_dir() else {
+            self.report_status = ReportStatus::Failed;
+            self.report_log = "Folder laporan_otomatis/jalankan.sh tidak ditemukan.".to_string();
+            return;
+        };
+
+        if let Some(ref db) = self.db {
+            if let Ok(conn) = db.lock() {
+                let _ = conn.execute_batch("PRAGMA wal_checkpoint(PASSIVE);");
+            }
+        }
+
+        let db_arg = resolve_db_arg(&cfg.basisdata.berkas);
+        let awal = self.report_awal.trim().to_string();
+        let akhir = self.report_akhir.trim().to_string();
+        let copy_root = self.report_copy_root_hasil;
+        let compile_dok = self.report_compile_dok;
+        let sync_dok_assets = self.report_sync_dok_assets;
+        let dok_dir_opt = resolve_dok_dir();
+        let tx_ui = self.tx_report_ui.clone();
+        let egui_ctx = ctx.clone();
+
+        self.report_status = ReportStatus::Running;
+        self.report_log = format!(
+            "Menjalankan ./jalankan.sh {} {} {} ...\n",
+            awal, akhir, db_arg
+        );
+        self.report_last_pdf = None;
+
+        thread::spawn(move || {
+            let bash_bin = find_bash_executable();
+            let output = Command::new(&bash_bin)
+                .current_dir(&laporan_dir)
+                .args(["./jalankan.sh", &awal, &akhir, &db_arg])
+                .output();
+
+            match output {
+                Ok(out) => {
+                    let stdout = String::from_utf8_lossy(&out.stdout);
+                    let stderr = String::from_utf8_lossy(&out.stderr);
+                    let mut log_buf = String::new();
+                    if !stdout.is_empty() {
+                        log_buf.push_str(&stdout);
+                        if !log_buf.ends_with('\n') {
+                            log_buf.push('\n');
+                        }
+                    }
+                    if !stderr.is_empty() {
+                        log_buf.push_str(&stderr);
+                        if !log_buf.ends_with('\n') {
+                            log_buf.push('\n');
+                        }
+                    }
+
+                    if !out.status.success() {
+                        log_buf.push_str(&format!(
+                            "Skrip berhenti dengan kode keluar: {}\n",
+                            out.status
+                        ));
+                        let _ = tx_ui.send(ReportUiEvent::Finished {
+                            ok: false,
+                            log: log_buf,
+                            pdf_path: None,
+                            dok_pdf_path: None,
+                        });
+                        egui_ctx.request_repaint();
+                        return;
+                    }
+
+                    let hasil_sub = laporan_dir.join("hasil");
+                    let latest_pdf = find_latest_report_pdf(&hasil_sub);
+                    let mut final_pdf = latest_pdf.clone();
+
+                    if copy_root {
+                        let root_hasil = laporan_dir
+                            .parent()
+                            .unwrap_or_else(|| Path::new("."))
+                            .join("hasil");
+                        if std::fs::create_dir_all(&root_hasil).is_ok() {
+                            for fname in ["stat.json", "stat.json.sha256", "laporan.sha256"] {
+                                let src_f = hasil_sub.join(fname);
+                                if src_f.exists() {
+                                    let _ = std::fs::copy(&src_f, root_hasil.join(fname));
+                                }
+                            }
+                            if let Some(ref pdf) = latest_pdf {
+                                if let Some(pdf_name) = pdf.file_name() {
+                                    let dst_pdf = root_hasil.join(pdf_name);
+                                    if std::fs::copy(pdf, &dst_pdf).is_ok() {
+                                        final_pdf = Some(dst_pdf);
+                                    }
+                                }
+                            }
+                            log_buf.push_str("Hasil disalin ke folder hasil/ root.\n");
+                        }
+                    }
+
+                    if let Some(ref p) = final_pdf {
+                        log_buf.push_str(&format!("PDF otomatis siap: {}\n", p.display()));
+                    }
+
+                    let mut all_ok = true;
+                    let mut final_dok_pdf: Option<PathBuf> = None;
+
+                    if compile_dok {
+                        if let Some(dok_dir) = dok_dir_opt {
+                            if sync_dok_assets {
+                                copy_dir_files(&laporan_dir.join("dat"), &dok_dir.join("dat"), "dat");
+                                copy_dir_files(&laporan_dir.join("gbr"), &dok_dir.join("gbr"), "pdf");
+                                copy_dir_files(&laporan_dir.join("gnuplot"), &dok_dir.join("gnuplot"), "gp");
+                                log_buf.push_str("Berkas dat/, gbr/, dan gnuplot/ disalin ke dok/.\n");
+                            }
+
+                            let pdf_args = ["-interaction=nonstopmode", "-no-shell-escape", "laporan.tex"];
+                            let ok1 = run_cmd_step(&dok_dir, "pdflatex", &pdf_args, &mut log_buf);
+                            let ok_bib = ok1 && run_cmd_step(&dok_dir, "bibtex", &["laporan"], &mut log_buf);
+                            let ok2 = ok_bib && run_cmd_step(&dok_dir, "pdflatex", &pdf_args, &mut log_buf);
+                            let ok3 = ok2 && run_cmd_step(&dok_dir, "pdflatex", &pdf_args, &mut log_buf);
+
+                            let dok_pdf = dok_dir.join("laporan.pdf");
+                            if ok3 && dok_pdf.exists() {
+                                log_buf.push_str(&format!(
+                                    "PDF laporan akhir siap: {}\n",
+                                    dok_pdf.display()
+                                ));
+                                final_dok_pdf = Some(dok_pdf);
+                            } else {
+                                all_ok = false;
+                            }
+                        } else {
+                            all_ok = false;
+                            log_buf.push_str("Folder dok/laporan.tex tidak ditemukan.\n");
+                        }
+                    }
+
+                    let _ = tx_ui.send(ReportUiEvent::Finished {
+                        ok: all_ok,
+                        log: log_buf,
+                        pdf_path: final_pdf,
+                        dok_pdf_path: final_dok_pdf,
+                    });
+                }
+                Err(e) => {
+                    let _ = tx_ui.send(ReportUiEvent::Finished {
+                        ok: false,
+                        log: format!("Gagal mengeksekusi '{}': {}", bash_bin, e),
+                        pdf_path: None,
+                        dok_pdf_path: None,
+                    });
+                }
+            }
+            egui_ctx.request_repaint();
+        });
     }
 
     fn industrial_card_frame() -> egui::Frame {
@@ -972,6 +1335,175 @@ impl EdgeAiApp {
             );
         });
     }
+
+    fn render_report_view(&mut self, ui: &mut egui::Ui) {
+        let available_width = ui.available_width();
+        let spacing = ui.spacing().item_spacing.x;
+        let left_width = (available_width - spacing) * 0.40;
+        let right_width = (available_width - spacing) * 0.60;
+
+        ui.horizontal_top(|ui| {
+            ui.allocate_ui_with_layout(
+                egui::vec2(left_width, ui.available_height()),
+                egui::Layout::top_down(egui::Align::Min),
+                |ui| {
+                    Self::industrial_card_frame().show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.heading("Generator Laporan Otomatis (jalankan.sh)");
+                        ui.add_space(10.0);
+
+                        let is_running = self.report_status == ReportStatus::Running;
+
+                        ui.add_enabled_ui(!is_running, |ui| {
+                            egui::Grid::new("report_form_grid")
+                                .num_columns(2)
+                                .spacing([12.0, 8.0])
+                                .show(ui, |ui| {
+                                    ui.label("Periode Awal (UTC)");
+                                    ui.text_edit_singleline(&mut self.report_awal);
+                                    ui.end_row();
+
+                                    ui.label("Periode Akhir (UTC)");
+                                    ui.text_edit_singleline(&mut self.report_akhir);
+                                    ui.end_row();
+
+                                    ui.label("Salin ke hasil/ root");
+                                    ui.checkbox(
+                                        &mut self.report_copy_root_hasil,
+                                        "Salin PDF, stat.json, dan .sha256",
+                                    );
+                                    ui.end_row();
+                                });
+                        });
+
+                        ui.add_space(8.0);
+                        ui.horizontal(|ui| {
+                            if ui
+                                .add_enabled(!is_running, egui::Button::new("Semua Data (DB)"))
+                                .clicked()
+                            {
+                                if let Some(ref db) = self.db {
+                                    if let Some((awal_db, akhir_db)) = detect_db_date_range(db) {
+                                        self.report_awal = awal_db;
+                                        self.report_akhir = akhir_db;
+                                    }
+                                }
+                            }
+                            if ui
+                                .add_enabled(!is_running, egui::Button::new("Hari Ini (UTC)"))
+                                .clicked()
+                            {
+                                let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
+                                self.report_awal = today.clone();
+                                self.report_akhir = today;
+                            }
+                            if ui
+                                .add_enabled(!is_running, egui::Button::new("2 Hari Terakhir"))
+                                .clicked()
+                            {
+                                let now_utc = chrono::Utc::now();
+                                self.report_awal = (now_utc - chrono::TimeDelta::days(1))
+                                    .format("%Y-%m-%d")
+                                    .to_string();
+                                self.report_akhir = now_utc.format("%Y-%m-%d").to_string();
+                            }
+                        });
+
+                        ui.add_space(12.0);
+                        ui.horizontal(|ui| {
+                            let can_run = !is_running
+                                && !self.report_awal.trim().is_empty()
+                                && !self.report_akhir.trim().is_empty()
+                                && self.cfg.is_some();
+                            if ui
+                                .add_enabled(can_run, egui::Button::new("Buat Laporan PDF (.sh)"))
+                                .clicked()
+                            {
+                                self.start_report_generation(ui.ctx());
+                            }
+
+                            if let Some(ref pdf_path) = self.report_last_pdf {
+                                if pdf_path.exists() && ui.button("Buka PDF Otomatis").clicked() {
+                                    open_pdf_external(pdf_path);
+                                }
+                            }
+
+                            if let Some(ref dok_pdf_path) = self.report_last_dok_pdf {
+                                if dok_pdf_path.exists() && ui.button("Buka Laporan Akhir (dok)").clicked() {
+                                    open_pdf_external(dok_pdf_path);
+                                }
+                            }
+                        });
+
+                        ui.add_space(10.0);
+                        match self.report_status {
+                            ReportStatus::Idle => {
+                                ui.label("Status: Siap membangkitkan laporan dari platform.db");
+                            }
+                            ReportStatus::Running => {
+                                ui.horizontal(|ui| {
+                                    ui.spinner();
+                                    ui.colored_label(
+                                        egui::Color32::from_rgb(52, 152, 219),
+                                        "Menjalankan agregasi -> statistik -> gnuplot -> pdflatex...",
+                                    );
+                                });
+                            }
+                            ReportStatus::Success => {
+                                ui.colored_label(
+                                    egui::Color32::from_rgb(46, 204, 113),
+                                    "Status: Laporan PDF berhasil dibangkitkan",
+                                );
+                            }
+                            ReportStatus::Failed => {
+                                ui.colored_label(
+                                    egui::Color32::from_rgb(231, 76, 60),
+                                    "Status: Pembangkitan laporan gagal (cek log di kanan)",
+                                );
+                            }
+                        }
+
+                        if let Some(ref pdf_path) = self.report_last_pdf {
+                            ui.add_space(6.0);
+                            ui.label(format!("Otomatis: {}", pdf_path.display()));
+                        }
+                        if let Some(ref dok_pdf_path) = self.report_last_dok_pdf {
+                            ui.label(format!("Laporan Akhir: {}", dok_pdf_path.display()));
+                        }
+                    });
+                },
+            );
+
+            ui.allocate_ui_with_layout(
+                egui::vec2(right_width, ui.available_height()),
+                egui::Layout::top_down(egui::Align::Min),
+                |ui| {
+                    Self::industrial_card_frame().show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.heading("Log Eksekusi jalankan.sh");
+                        ui.add_space(6.0);
+                        egui::ScrollArea::vertical()
+                            .auto_shrink([false, false])
+                            .max_height((ui.available_height() - 20.0).max(240.0))
+                            .show(ui, |ui| {
+                                if self.report_log.is_empty() {
+                                    ui.label(
+                                        egui::RichText::new("Belum ada keluaran eksekusi.")
+                                            .color(egui::Color32::from_rgb(130, 140, 155)),
+                                    );
+                                } else {
+                                    ui.add(
+                                        egui::TextEdit::multiline(&mut self.report_log.as_str())
+                                            .font(egui::TextStyle::Monospace)
+                                            .desired_width(f32::INFINITY),
+                                    );
+                                }
+                            });
+                    });
+                },
+            );
+        });
+    }
 }
 
 impl eframe::App for EdgeAiApp {
@@ -1026,6 +1558,28 @@ impl eframe::App for EdgeAiApp {
             }
         }
 
+        while let Ok(ev) = self.rx_report_ui.try_recv() {
+            match ev {
+                ReportUiEvent::Finished {
+                    ok,
+                    log,
+                    pdf_path,
+                    dok_pdf_path,
+                } => {
+                    self.report_status = if ok {
+                        ReportStatus::Success
+                    } else {
+                        ReportStatus::Failed
+                    };
+                    self.report_log = log;
+                    self.report_last_pdf = pdf_path;
+                    if dok_pdf_path.is_some() {
+                        self.report_last_dok_pdf = dok_pdf_path;
+                    }
+                }
+            }
+        }
+
         if need_refresh || self.last_refresh.elapsed() >= Duration::from_secs(2) {
             self.refresh_snapshot();
         }
@@ -1069,6 +1623,15 @@ impl eframe::App for EdgeAiApp {
                             .clicked()
                         {
                             self.current_page = AppPage::FirmwareOta;
+                        }
+                        if ui
+                            .selectable_label(
+                                self.current_page == AppPage::LaporanOtomatis,
+                                "Laporan Otomatis",
+                            )
+                            .clicked()
+                        {
+                            self.current_page = AppPage::LaporanOtomatis;
                         }
                     });
 
@@ -1133,6 +1696,7 @@ impl eframe::App for EdgeAiApp {
                 match self.current_page {
                     AppPage::Dashboard => self.render_dashboard_view(ui),
                     AppPage::FirmwareOta => self.render_ota_view(ui),
+                    AppPage::LaporanOtomatis => self.render_report_view(ui),
                 }
             });
     }

@@ -2,6 +2,7 @@
 name = "edge_ai_gui"
 version = "0.2.0"
 edition = "2021"
+default-run = "edge_ai_gui"
 
 [dependencies]
 eframe = "0.38.1"

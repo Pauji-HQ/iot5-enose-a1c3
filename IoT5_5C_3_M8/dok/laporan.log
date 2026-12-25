@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.14)  18 DEC 2026 11:27
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.14)  25 DEC 2026 07:45
 entering extended mode
  %&-line parsing enabled.
 **laporan.tex
@@ -472,7 +472,7 @@ Package: float 2001/11/08 v1.3d Float enhancements (AL)
 \@float@everytoks=\toks32
 \@floatcapt=\box66
 )
-LaTeX Font Info:    Trying to load font information for T1+ptm on input line 32
+LaTeX Font Info:    Trying to load font information for T1+ptm on input line 34
 .
 
 (d:/Aplikasi/texlive/2026/texmf-dist/tex/latex/psnfss/t1ptm.fd
@@ -485,24 +485,24 @@ File: l3backend-pdftex.def 2026-02-18 L3 backend support: PDF output (pdfTeX)
 (./laporan.aux)
 \openout1 = `laporan.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 34.
+LaTeX Font Info:    ... okay on input line 34.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 34.
+LaTeX Font Info:    ... okay on input line 34.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 34.
+LaTeX Font Info:    ... okay on input line 34.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 34.
+LaTeX Font Info:    ... okay on input line 34.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 34.
+LaTeX Font Info:    ... okay on input line 34.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 34.
+LaTeX Font Info:    ... okay on input line 34.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 34.
+LaTeX Font Info:    ... okay on input line 34.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 34.
+LaTeX Font Info:    ... okay on input line 34.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 34.
+LaTeX Font Info:    ... okay on input line 34.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -568,7 +568,7 @@ Package caption Info: hyperref package is loaded.
 Package caption Info: listings package is loaded.
 Package caption Info: End \AtBeginDocument code.
 \c@lstlisting=\count343
-Package hyperref Info: Link coloring OFF on input line 32.
+Package hyperref Info: Link coloring OFF on input line 34.
 
 (./laporan.out) (./laporan.out)
 \@outlinefile=\write3
@@ -577,7 +577,7 @@ Package hyperref Info: Link coloring OFF on input line 32.
 <logo_its.png, id=96, 148.555pt x 148.555pt>
 File: logo_its.png Graphic file (type png)
 <use logo_its.png>
-Package pdftex.def Info: logo_its.png  used on input line 47.
+Package pdftex.def Info: logo_its.png  used on input line 49.
 (pdftex.def)             Requested size: 136.5733pt x 136.5793pt.
  [1
 
@@ -629,20 +629,14 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has
 been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.66 \newpage
+l.68 \newpage
               [1] (./laporan.lof
-LaTeX Font Info:    Trying to load font information for T1+pcr on input line 6.
+LaTeX Font Info:    Trying to load font information for T1+pcr on input line 8.
 
 
 (d:/Aplikasi/texlive/2026/texmf-dist/tex/latex/psnfss/t1pcr.fd
 File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
-)
-Overfull \hbox (7.3782pt too wide) in paragraph at lines 7--7
- [][] [][]\T1/ptm/m/n/10.95 Dasbor pe-man-tauan menampilkan pem-baruan versi fi
-rmware 1.0.1 dari telemetri perangkat 
- []
-
-)
+))
 \tf@lof=\write5
 \openout5 = `laporan.lof'.
 
@@ -652,191 +646,142 @@ rmware 1.0.1 dari telemetri perangkat
 
  [2]
 LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 8
-5.
-
-(d:/Aplikasi/texlive/2026/texmf-dist/tex/latex/psnfss/ts1ptm.fd
+7.
+ (d:/Aplikasi/texlive/2026/texmf-dist/tex/latex/psnfss/ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 ) [3]
-Overfull \hbox (17.28766pt too wide) in paragraph at lines 114--115
-[]\T1/ptm/b/n/10.95 D2 (Versi firmware dari telemetri): \T1/ptm/m/n/10.95 Kolom
- versi firmware, slot ak-tif, dan mode pada tabel \T1/pcr/m/n/10.95 perangkat
- []
-
-[4]
-Overfull \hbox (41.32407pt too wide) in paragraph at lines 139--140
-[]\T1/pcr/m/n/10.95 pdflatex \T1/ptm/m/n/10.95 dikom-pi-lasi dua kali dalam di-
-rek-tori se-men-tara \T1/pcr/m/n/10.95 mktemp -d \T1/ptm/m/n/10.95 den-gan opsi
- \T1/pcr/m/n/10.95 -no-shell-escape
- []
-
-[5]
-<gbr/penerimaan.pdf, id=222, 341.275pt x 226.8475pt>
+[4] [5]
+<gbr/penerimaan.pdf, id=226, 341.275pt x 226.8475pt>
 File: gbr/penerimaan.pdf Graphic file (type pdf)
 <use gbr/penerimaan.pdf>
-Package pdftex.def Info: gbr/penerimaan.pdf  used on input line 176.
+Package pdftex.def Info: gbr/penerimaan.pdf  used on input line 180.
 (pdftex.def)             Requested size: 355.08984pt x 236.0439pt.
  [6]
-<gbr/latensi_cdf.pdf, id=229, 341.275pt x 226.8475pt>
+<gbr/latensi_cdf.pdf, id=233, 341.275pt x 226.8475pt>
 File: gbr/latensi_cdf.pdf Graphic file (type pdf)
 <use gbr/latensi_cdf.pdf>
-Package pdftex.def Info: gbr/latensi_cdf.pdf  used on input line 185.
+Package pdftex.def Info: gbr/latensi_cdf.pdf  used on input line 189.
 (pdftex.def)             Requested size: 355.08984pt x 236.0439pt.
  [7 <./gbr/penerimaan.pdf> <./gbr/latensi_cdf.pdf
 
 pdfTeX warning: pdflatex.exe (file ./gbr/latensi_cdf.pdf): PDF inclusion: multi
 ple pdfs with page group included in a single page
 >]
-<gbr/ota_timeline.pdf, id=252, 341.275pt x 226.8475pt>
+<gbr/ota_timeline.pdf, id=256, 341.275pt x 226.8475pt>
 File: gbr/ota_timeline.pdf Graphic file (type pdf)
 <use gbr/ota_timeline.pdf>
-Package pdftex.def Info: gbr/ota_timeline.pdf  used on input line 213.
+Package pdftex.def Info: gbr/ota_timeline.pdf  used on input line 217.
 (pdftex.def)             Requested size: 355.08984pt x 236.0439pt.
- [8 <./gbr/ota_timeline.pdf>]
-Overfull \hbox (58.86732pt too wide) in paragraph at lines 226--227
-\T1/ptm/m/n/10.95 karak-ter \T1/pcr/m/n/10.95 & \ % $ _ # { } \T1/ptm/m/n/10.95
- serta pola per-in-tah \T1/pcr/m/n/10.95 $(whoami)\T1/ptm/m/n/10.95 , \T1/pcr/m
-/n/10.95 $(touch PWNED_1)\T1/ptm/m/n/10.95 , dan \T1/pcr/m/n/10.95 \write18{ech
-o
- []
-
-
-Overfull \hbox (15.2559pt too wide) in paragraph at lines 227--228
-[]\T1/ptm/b/n/10.95 Reproduktibilitas ($\T1/pcr/b/n/10.95 T-[] R E P -[] 0 2$\T
-1/ptm/b/n/10.95 ): \T1/ptm/m/n/10.95 Dua ek-sekusi beru-ru-tan $\T1/pcr/m/n/10.
-95 j a l a n k a n . s h$ \T1/ptm/m/n/10.95 pada pe-ri-ode \T1/pcr/m/n/10.95 20
-26-12-17
- []
-
-
-Overfull \hbox (29.75957pt too wide) in paragraph at lines 247--248
-\T1/ptm/m/n/10.95 ba-sis data \T1/pcr/m/n/10.95 SQLite\T1/ptm/m/n/10.95 , modul
- pener-i-maan dan val-i-dasi \T1/pcr/m/n/10.95 jsonschema\T1/ptm/m/n/10.95 , de
-du-p-likasi, im-ple-men-tasi klien/worker
- []
-
-[9]
+ [8 <./gbr/ota_timeline.pdf>] [9]
 File: ttd/ttd_ilham_zain_muttaqin.png Graphic file (type png)
 <use ttd/ttd_ilham_zain_muttaqin.png>
 Package pdftex.def Info: ttd/ttd_ilham_zain_muttaqin.png  used on input line 26
-4.
+8.
 (pdftex.def)             Requested size: 82.7675pt x 45.52458pt.
 File: ttd/ttd_ahmad_fauzi_abdul_razzaq.png Graphic file (type png)
 <use ttd/ttd_ahmad_fauzi_abdul_razzaq.png>
 Package pdftex.def Info: ttd/ttd_ahmad_fauzi_abdul_razzaq.png  used on input li
-ne 264.
+ne 268.
 (pdftex.def)             Requested size: 80.92958pt x 45.52458pt.
  (./laporan.bbl) [10 <./ttd/ttd_ilham_zain_muttaqin.png (PNG copy)> <./ttd/ttd_
 ahmad_fauzi_abdul_razzaq.png (PNG copy)>]
-Overfull \hbox (0.12843pt too wide) in paragraph at lines 278--279
-\T1/ptm/m/n/10.95 Dilaksanakan pada Ju-mat, 18 De-sem-ber 2026 pukul $\OMS/ztmc
-m/m/n/10.95 ^^F\OT1/ztmcm/m/n/10.95 04\OML/ztmcm/m/it/10.95 :\OT1/ztmcm/m/n/10.
-95 45$\T1/ptm/m/n/10.95 --$\OT1/ztmcm/m/n/10.95 05\OML/ztmcm/m/it/10.95 :\OT1/z
-tmcm/m/n/10.95 00$ \T1/ptm/m/n/10.95 WIB (pe-san per-tama di-ter-ima $\OMS/ztmc
-m/m/n/10.95 ^^F\OT1/ztmcm/m/n/10.95 04\OML/ztmcm/m/it/10.95 :\OT1/ztmcm/m/n/10.
-95 59$
- []
-
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <12> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 286.
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 286.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\geq' on input line 286.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 286.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 290.
 
 [11]
 File: ttd/ttd_revi_azizu_rohman.png Graphic file (type png)
 <use ttd/ttd_revi_azizu_rohman.png>
-Package pdftex.def Info: ttd/ttd_revi_azizu_rohman.png  used on input line 334.
+Package pdftex.def Info: ttd/ttd_revi_azizu_rohman.png  used on input line 338.
 
 (pdftex.def)             Requested size: 41.79422pt x 36.98866pt.
 File: ttd/ttd_ilham_zain_muttaqin.png Graphic file (type png)
 <use ttd/ttd_ilham_zain_muttaqin.png>
 Package pdftex.def Info: ttd/ttd_ilham_zain_muttaqin.png  used on input line 33
-4.
+8.
 (pdftex.def)             Requested size: 67.24936pt x 36.98866pt.
 File: ttd/ttd_ahmadin_fatkhurahman.png Graphic file (type png)
 <use ttd/ttd_ahmadin_fatkhurahman.png>
 Package pdftex.def Info: ttd/ttd_ahmadin_fatkhurahman.png  used on input line 3
-34.
+38.
 (pdftex.def)             Requested size: 68.18057pt x 36.98866pt.
 File: ttd/ttd_ahmad_fauzi_abdul_razzaq.png Graphic file (type png)
 <use ttd/ttd_ahmad_fauzi_abdul_razzaq.png>
 Package pdftex.def Info: ttd/ttd_ahmad_fauzi_abdul_razzaq.png  used on input li
-ne 334.
+ne 338.
 (pdftex.def)             Requested size: 65.75452pt x 36.98866pt.
  [12 <./ttd/ttd_revi_azizu_rohman.png (PNG copy)> <./ttd/ttd_ahmadin_fatkhurahm
 an.png (PNG copy)>] [13]
-<gbr_bukti/I1_hash_kontrak_5C.jpg, id=314, 809.0225pt x 217.81375pt>
+<gbr_bukti/I1_hash_kontrak_5C.jpg, id=318, 809.0225pt x 217.81375pt>
 File: gbr_bukti/I1_hash_kontrak_5C.jpg Graphic file (type jpg)
 <use gbr_bukti/I1_hash_kontrak_5C.jpg>
 Package pdftex.def Info: gbr_bukti/I1_hash_kontrak_5C.jpg  used on input line 4
-06.
+10.
 (pdftex.def)             Requested size: 418.82375pt x 112.76193pt.
-<gbr_bukti/I2_dasbor_5C_akhir.jpg, id=315, 1606.0pt x 902.37125pt>
+<gbr_bukti/I2_dasbor_5C_akhir.jpg, id=319, 1606.0pt x 902.37125pt>
 File: gbr_bukti/I2_dasbor_5C_akhir.jpg Graphic file (type jpg)
 <use gbr_bukti/I2_dasbor_5C_akhir.jpg>
 Package pdftex.def Info: gbr_bukti/I2_dasbor_5C_akhir.jpg  used on input line 4
-12.
+16.
 (pdftex.def)             Requested size: 418.82375pt x 235.32698pt.
  [14 <./gbr_bukti/I1_hash_kontrak_5C.jpg>]
-<gbr_bukti/I3_ota_5C_confirmed.png, id=320, 1606.0pt x 902.37125pt>
+<gbr_bukti/I3_ota_5C_confirmed.png, id=324, 1606.0pt x 902.37125pt>
 File: gbr_bukti/I3_ota_5C_confirmed.png Graphic file (type png)
 <use gbr_bukti/I3_ota_5C_confirmed.png>
 Package pdftex.def Info: gbr_bukti/I3_ota_5C_confirmed.png  used on input line 
-418.
+422.
 (pdftex.def)             Requested size: 418.82375pt x 235.32698pt.
-<gbr_bukti/I3_dasbor_5C_v101.png, id=321, 1606.0pt x 902.37125pt>
+<gbr_bukti/I3_dasbor_5C_v101.png, id=325, 1606.0pt x 902.37125pt>
 File: gbr_bukti/I3_dasbor_5C_v101.png Graphic file (type png)
 <use gbr_bukti/I3_dasbor_5C_v101.png>
 Package pdftex.def Info: gbr_bukti/I3_dasbor_5C_v101.png  used on input line 42
-4.
+8.
 (pdftex.def)             Requested size: 418.82375pt x 235.32698pt.
  [15 <./gbr_bukti/I2_dasbor_5C_akhir.jpg> <./gbr_bukti/I3_ota_5C_confirmed.png 
 (PNG copy)>]
-<gbr_bukti/I4_ota_5C_rolled_back.jpg, id=326, 1606.0pt x 902.37125pt>
+<gbr_bukti/I4_ota_5C_rolled_back.jpg, id=330, 1606.0pt x 902.37125pt>
 File: gbr_bukti/I4_ota_5C_rolled_back.jpg Graphic file (type jpg)
 <use gbr_bukti/I4_ota_5C_rolled_back.jpg>
 Package pdftex.def Info: gbr_bukti/I4_ota_5C_rolled_back.jpg  used on input lin
-e 430.
+e 434.
 (pdftex.def)             Requested size: 418.82375pt x 235.32698pt.
-<gbr_bukti/I4_dasbor_5C_setelah_rollback.jpg, id=327, 1606.0pt x 902.37125pt>
+<gbr_bukti/I4_dasbor_5C_setelah_rollback.jpg, id=331, 1606.0pt x 902.37125pt>
 File: gbr_bukti/I4_dasbor_5C_setelah_rollback.jpg Graphic file (type jpg)
 <use gbr_bukti/I4_dasbor_5C_setelah_rollback.jpg>
 Package pdftex.def Info: gbr_bukti/I4_dasbor_5C_setelah_rollback.jpg  used on i
-nput line 436.
+nput line 440.
 (pdftex.def)             Requested size: 418.82375pt x 235.32698pt.
  [16 <./gbr_bukti/I3_dasbor_5C_v101.png (PNG copy)> <./gbr_bukti/I4_ota_5C_roll
 ed_back.jpg>]
-<gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg, id=332, 1606.0pt x 901.3675pt>
+<gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg, id=336, 1606.0pt x 901.3675pt>
 File: gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg Graphic file (type jpg)
 <use gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg>
 Package pdftex.def Info: gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg  used on inpu
-t line 442.
+t line 446.
 (pdftex.def)             Requested size: 418.82375pt x 235.06522pt.
+<gbr_bukti/Tambahan_Otomasi_laporan.png, id=337, 1154.51324pt x 648.62325pt>
+File: gbr_bukti/Tambahan_Otomasi_laporan.png Graphic file (type png)
+<use gbr_bukti/Tambahan_Otomasi_laporan.png>
+Package pdftex.def Info: gbr_bukti/Tambahan_Otomasi_laporan.png  used on input 
+line 452.
+(pdftex.def)             Requested size: 418.82375pt x 235.29558pt.
  [17 <./gbr_bukti/I4_dasbor_5C_setelah_rollback.jpg> <./gbr_bukti/I6_dasbor_5C_
-papan_dicabut.jpg>] (./laporan.aux)
+papan_dicabut.jpg>] [18 <./gbr_bukti/Tambahan_Otomasi_laporan.png>] (./laporan.
+aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-05-26>
  ***********
 Package rerunfilecheck Info: File `laporan.out' has not changed.
-(rerunfilecheck)             Checksum: 02FCF2E1CBD5650089A16C468740288D;5213.
+(rerunfilecheck)             Checksum: 14C2A0986C4892EF214BB7D2C40E6B05;5223.
  ) 
 Here is how much of TeX's memory you used:
- 14801 strings out of 467167
- 233421 string characters out of 5408930
- 707016 words of memory out of 5000000
- 43741 multiletter control sequences out of 15000+600000
+ 14811 strings out of 467167
+ 233781 string characters out of 5408930
+ 708194 words of memory out of 5000000
+ 43749 multiletter control sequences out of 15000+600000
  687167 words of font info for 129 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 74i,14n,83p,1076b,692s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 74i,14n,83p,1151b,692s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <d:/Aplikasi/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pf
 b><d:/Aplikasi/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pf
 b><d:/Aplikasi/texlive/2026/texmf-dist/fonts/type1/urw/courier/ucrb8a.pfb><d:/A
@@ -846,10 +791,10 @@ plikasi/texlive/2026/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb><d:/Aplikasi
 -dist/fonts/type1/urw/times/utmbi8a.pfb><d:/Aplikasi/texlive/2026/texmf-dist/fo
 nts/type1/urw/times/utmr8a.pfb><d:/Aplikasi/texlive/2026/texmf-dist/fonts/type1
 /urw/times/utmri8a.pfb>
-Output written on laporan.pdf (18 pages, 1927368 bytes).
+Output written on laporan.pdf (19 pages, 2253602 bytes).
 PDF statistics:
- 400 PDF objects out of 1000 (max. 8388607)
- 336 compressed objects within 4 object streams
- 92 named destinations out of 1000 (max. 500000)
- 260 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 412 PDF objects out of 1000 (max. 8388607)
+ 345 compressed objects within 4 object streams
+ 94 named destinations out of 1000 (max. 500000)
+ 265 words of extra memory for PDF output out of 10000 (max. 10000000)
 

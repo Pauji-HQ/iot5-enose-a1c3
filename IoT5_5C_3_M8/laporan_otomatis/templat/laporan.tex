@@ -5,48 +5,249 @@
 \usepackage[scaled=0.90]{helvet}
 \usepackage{courier}
 \usepackage[a4paper,margin=2.5cm]{geometry}
-\usepackage{amsmath,graphicx,booktabs,tabularx}
+\usepackage{amsmath,graphicx,booktabs,tabularx,longtable,array}
+\usepackage[table]{xcolor}
 \usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\usepackage{float}
 
-\IfFileExists{nilai.tex}{\input{nilai}}{\input{templat/nilai_contoh}}
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\listfigurename}{Daftar Gambar}
+\renewcommand{\listtablename}{Daftar Tabel}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\refname}{Daftar Pustaka}
 
-\title{Laporan Otomatis Platform 5C — Teknologi IoT}
-\author{Kelas 5C — Departemen Teknik Instrumentasi ITS}
-\date{\periodeAkhir}
+\IfFileExists{nilai.tex}{\input{nilai}}{\IfFileExists{nilai_contoh.tex}{\input{nilai_contoh}}{\input{templat/nilai_contoh}}}
 
 \begin{document}
-\maketitle
 
-\section*{Metadata Laporan}
-\begin{tabularx}{\textwidth}{@{}p{5.4cm}X@{}}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.6cm}
+{\Large\bfseries TUGAS TEKNOLOGI IoT\par}
+\vspace{0.5cm}
+{\large\bfseries LAPORAN OTOMATIS PLATFORM CLOUD, OTA, DAN PELAPORAN\par}
+\vspace{0.25cm}
+{\large\bfseries KELAS 5C -- KELOMPOK 3\par}
+\vspace{0.4cm}
+{\normalsize\bfseries Periode Data (UTC): \periodeAwal{} s.d. \periodeAkhir{}\par}
+\vspace{0.2cm}
+{\normalsize Dosen: Ahmad Radhy, S.Si., M.Si.\par}
+
+\vfill
+\IfFileExists{../dok/logo_its.png}{\includegraphics[width=4.6cm]{../dok/logo_its.png}}{\vspace*{4.0cm}}
+\vfill
+
+{\normalsize
+\textbf{Kelompok 3}\\[0.25cm]
+Ilham Zain Muttaqin - 2042241003\\[0.15cm]
+Ahmad Fauzi Abdul Razzaq - 2042241017\par}
+
+\vfill
+{\normalsize\bfseries
+PRODI D4 TEKNOLOGI REKAYASA INSTRUMENTASI\\[0.1cm]
+DEPARTEMEN TEKNIK INSTRUMENTASI\\[0.1cm]
+FAKULTAS VOKASI\\[0.1cm]
+INSTITUT TEKNOLOGI SEPULUH NOPEMBER\\[0.1cm]
+2026\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\section{Ringkasan Eksekutif dan Metadata Pembangkitan}
+
+Laporan ini dibangkitkan secara otomatis dari basis data lokal \path{platform.db} melalui rantai pemrosesan \path{laporan_otomatis/jalankan.sh} yang terintegrasi langsung dengan tab \textbf{Laporan Otomatis} pada aplikasi desktop \textbf{GUI E-Nose \textperiodcentered{} Platform 5C}. Seluruh angka dan grafik di dalam dokumen ini diturunkan tanpa suntingan manual dari berkas perantara tervalidasi sehingga dapat direproduksi ulang untuk periode yang sama.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Metadata pembangkitan laporan otomatis dan integritas berkas statistik.}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X @{}}
 \toprule
-Periode data & \periodeAwal{} sampai \periodeAkhir{} \\
-Dibangkitkan pada & \waktuBangkit{} \\
+Atribut & Nilai \\
+\midrule
+Periode data (UTC) & \periodeAwal{} sampai \periodeAkhir{} \\
+Waktu pembangkitan (UTC) & \waktuBangkit{} \\
 Versi pembangkit & \versiPembangkit{} \\
-Jumlah perangkat & \jumlahPerangkat{} \\
-Baris masuk perhitungan & \barisDipakai{} \\
-Baris dikecualikan & \barisDikecualikan{} (sintetis dan di luar rentang) \\
-SHA-256 stat.json & \texttt{\hashStat{}} \\
+Jumlah perangkat aktif / terdaftar & \jumlahPerangkat{} \\
+Jumlah menit aktif tercatat & \jumlahMenitAktif{} menit \\
+Baris inferensi masuk perhitungan & \barisDipakai{} \\
+Baris inferensi dikecualikan & \barisDikecualikan{} (data sintetis atau bertanda \texttt{penanda}) \\
+SHA-256 \path{stat.json} & \expandafter\path\expandafter{\hashStat} \\
 \bottomrule
 \end{tabularx}
+\end{table}
 
-\section*{Kesehatan Penerimaan}
-Pada periode ini platform menerima \pesanDiterima{} pesan, menolak \pesanDitolak{} pesan ke tabel surat mati, dan membuang \pesanDuplikat{} pesan duplikat dengan laju penolakan \lajuPenolakan{}\%.
+Pada rentang pengamatan tersebut, platform menerima \pesanDiterima{} pesan lintas topik, menolak \pesanDitolak{} pesan ke tabel \path{surat_mati} (laju penolakan \lajuPenolakan{}\%), serta membuang \pesanDuplikat{} pesan duplikat melalui batasan keunikan \path{PRIMARY KEY (device_id, msg_id)}. Dari \barisDipakai{} sampel inferensi bersih, tercatat waktu eksekusi median \latensiMedian{} ms, persentil ke-95 sebesar \latensiPsembilanlima{} ms, dan maksimum \latensiMaks{} ms.
 
-\begin{figure}[htbp]
+\section{Arsitektur Platform dan Otomatisasi Pelaporan}
+
+\subsection{Arsitektur Ingestion, Validasi Skema, dan Penyimpanan}
+
+Platform Kelas 5C dibangun menggunakan bahasa Rust (\texttt{eframe}/\texttt{egui}, \texttt{rumqttc} dengan TLS port 8883 ke HiveMQ Cloud, dan \texttt{SQLite} mode \textit{Write-Ahead Logging}) \cite{mqtt5,sqlite,egui}. Setiap muatan MQTT yang diterima pada ruang nama topik \path{iot5/{tenant}/{device_id}/{kategori}/{subtopik}} diproses melalui tahapan berikut:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Pemeriksaan batas ukuran maksimum 4.096 byte dan keabsahan struktur objek JSON UTF-8.
+  \item Validasi skema deklaratif menggunakan crate \texttt{jsonschema} terhadap \path{platform/skema/muatan_v1.0.json}.
+  \item Penyimpanan muatan tidak sah secara utuh ke tabel \path{surat_mati} beserta alasan penolakan (\path{json_tidak_sah}, \path{versi_tidak_dikenal}, \path{medan_hilang}, \path{id_tidak_cocok}, \path{terlalu_besar}).
+  \item Deduplikasi otomatis di tingkat basis data pada tabel \texttt{pesan} dengan kunci primer komposit \path{(device_id, msg_id)}.
+  \item Pelestarian medan \path{schema_version}, \texttt{mode}, dan \texttt{synthetic} agar data sintetis tersaring dari seluruh statistik laporan akhir.
+\end{enumerate}
+
+\subsection{Integrasi Otomatisasi Laporan pada GUI}
+
+Untuk menghilangkan langkah manual di terminal, aplikasi \textbf{GUI E-Nose \textperiodcentered{} Platform 5C} menyediakan tab \textbf{Laporan Otomatis} (\path{platform/src/main.rs}) yang menjalankan seluruh alur \path{jalankan.sh} di latar belakang:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Sinkronisasi WAL dan deteksi rentang tanggal:} Sebelum skrip dipanggil, GUI mengeksekusi \path{PRAGMA wal_checkpoint(PASSIVE);} agar transaksi terbaru tersalin ke \path{platform.db}. Tombol \textbf{Semua Data (DB)} membaca nilai \texttt{MIN(ts\_terima)} dan \texttt{MAX(ts\_terima)} secara otomatis untuk menghindari pemilihan rentang tanggal kosong.
+  \item \textbf{Ekstraksi dan statistik deterministik:} Skrip \path{tools/agregasi.py} menulis empat berkas \path{.dat} ke \path{dat/}, lalu \path{tools/statistik.py} menghasilkan \path{hasil/stat.json} tanpa cap waktu di dalamnya agar hash SHA-256 stabil pada eksekusi ulang.
+  \item \textbf{Pembangkitan grafik vektor:} Seluruh berkas \path{gnuplot/*.gp} dirender menggunakan terminal \texttt{pdfcairo} menjadi PDF vektor di \path{gbr/}. Apabila suatu berkas \path{.dat} belum terisi pada periode tertentu, flag \texttt{HAS\_DATA=0} mencegah kegagalan kompilasi.
+  \item \textbf{Sanitasi \LaTeX{} dan kompilasi terisolasi:} Skrip \path{tools/bangkit_nilai.py} menyandikan karakter khusus \LaTeX{} dalam satu lintasan ke \path{nilai.tex}, \path{tabel_kelas.tex}, \path{tabel_ota.tex}, dan \path{tabel_alarm.tex}. Selanjutnya \texttt{pdflatex} dijalankan dua kali dengan opsi \texttt{-no-shell-escape} dan batas waktu 120 detik di direktori sementara \texttt{mktemp -d}.
+  \item \textbf{Penyalinan keluaran dan akses cepat:} Setelah sukses, PDF, \path{stat.json}, dan berkas \path{.sha256} disalin ke folder \path{hasil/} root serta dapat dibuka langsung melalui tombol \textbf{Buka PDF} di GUI.
+\end{enumerate}
+
+\section{Kesehatan Penerimaan Pesan}
+
+Ringkasan metrik penerimaan per periode dan per jendela menit dirangkum pada Tabel \ref{tbl:penerimaan_ringkas} dan divisualisasikan pada Gambar \ref{gbr:penerimaan}.
+
+\begin{table}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{gbr/penerimaan.pdf}
-\caption{Kesehatan penerimaan per menit. Sumber data: \texttt{dat/penerimaan.dat}; skrip: \texttt{gnuplot/penerimaan.gp}.}
+\footnotesize
+\caption{Ringkasan kesehatan penerimaan (ingestion) dari \protect\path{platform.db}.}
+\label{tbl:penerimaan_ringkas}
+\begin{tabularx}{0.88\textwidth}{@{} >{\raggedright\arraybackslash}X r @{}}
+\toprule
+Indikator & Nilai \\
+\midrule
+Total pesan diterima (semua topik) & \pesanDiterima{} \\
+Total pesan ditolak (surat mati) & \pesanDitolak{} \\
+Total pesan duplikat dibuang & \pesanDuplikat{} \\
+Laju penolakan skema & \lajuPenolakan{}\% \\
+Jumlah catatan surat mati pada periode & \totalSuratMati{} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{gbr/penerimaan.pdf}{\includegraphics[width=0.80\textwidth]{gbr/penerimaan.pdf}}{\fbox{gbr/penerimaan.pdf tidak ditemukan}}
+\caption[Kesehatan penerimaan pesan per menit]{Kesehatan penerimaan pesan per menit pada periode \periodeAwal{} s.d. \periodeAkhir{} UTC. Sumber data: \protect\path{dat/penerimaan.dat}; skrip: \protect\path{gnuplot/penerimaan.gp}.}
+\label{gbr:penerimaan}
 \end{figure}
 
-\section*{Kelatenan dan Kampanye OTA}
-Median waktu inferensi tercatat \latensiMedian{} ms, persentil ke-95 sebesar \latensiPsembilanlima{} ms, dan maksimum \latensiMaks{} ms. Kampanye OTA menghasilkan \kampanyeOtaBerhasil{} perangkat terkonfirmasi dan \kampanyeOtaRollback{} rollback.
+\section{Analisis Kelatenan Inferensi dan Sebaran 12 Kelas D1}
 
-\begin{figure}[htbp]
+Himpunan data D1 (\textit{Gas Sensor Array Under Flow Modulation}) mencakup 12 kelas gas target (etanol, aseton, campurannya, dan udara referensi \texttt{air}) \cite{ziyatdinov2014uci}. Ringkasan kelatenan inferensi dari \barisDipakai{} sampel valid disajikan pada Tabel \ref{tbl:latensi_ringkas}, distribusi kumulatifnya pada Gambar \ref{gbr:latensi}, dan sebaran frekuensi per kelas pada Gambar \ref{gbr:kelas} serta Tabel \ref{tbl:kelas}.
+
+\begin{table}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{gbr/latensi_cdf.pdf}
-\caption{Distribusi kumulatif waktu inferensi. Sumber data: \texttt{dat/latensi\_cdf.dat}; skrip: \texttt{gnuplot/latensi\_cdf.gp}.}
+\footnotesize
+\caption{Ringkasan statistik waktu inferensi dan skor keyakinan model pada perangkat.}
+\label{tbl:latensi_ringkas}
+\begin{tabularx}{0.88\textwidth}{@{} >{\raggedright\arraybackslash}X r @{}}
+\toprule
+Metrik Statistik & Nilai \\
+\midrule
+Latensi inferensi minimum & \latensiMin{} ms \\
+Latensi inferensi rata-rata & \latensiRerata{} ms \\
+Latensi inferensi median (p50) & \latensiMedian{} ms \\
+Latensi inferensi persentil ke-95 (p95) & \latensiPsembilanlima{} ms \\
+Latensi inferensi maksimum & \latensiMaks{} ms \\
+Rata-rata skor keyakinan maksimum (\textit{confidence}) & \skorRerata{}\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{gbr/latensi_cdf.pdf}{\includegraphics[width=0.80\textwidth]{gbr/latensi_cdf.pdf}}{\fbox{gbr/latensi\_cdf.pdf tidak ditemukan}}
+\caption[Distribusi kumulatif waktu inferensi]{Distribusi kumulatif (CDF) waktu inferensi dari \barisDipakai{} sampel bersih. Sumber data: \protect\path{dat/latensi_cdf.dat}; skrip: \protect\path{gnuplot/latensi_cdf.gp}.}
+\label{gbr:latensi}
 \end{figure}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{gbr/inferensi_kelas.pdf}{\includegraphics[width=0.82\textwidth]{gbr/inferensi_kelas.pdf}}{\fbox{gbr/inferensi\_kelas.pdf belum tersedia}}
+\caption[Sebaran frekuensi 12 kelas gas D1]{Sebaran frekuensi prediksi 12 kelas gas D1 pada periode \periodeAwal{} s.d. \periodeAkhir{} UTC. Sumber data: \protect\path{dat/inferensi_kelas.dat}; skrip: \protect\path{gnuplot/inferensi_kelas.gp}.}
+\label{gbr:kelas}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Distribusi jumlah sampel inferensi per kelas D1 pada periode laporan.}
+\label{tbl:kelas}
+\IfFileExists{tabel_kelas.tex}{\input{tabel_kelas}}{Tabel kelas belum dibangkitkan.}
+\end{table}
+
+\section{Kampanye Pembaruan Firmware OTA}
+
+Pada periode \periodeAwal{} s.d. \periodeAkhir{} UTC tercatat \totalOtaKampanye{} kampanye pada tabel \path{ota_kemajuan}, dengan \kampanyeOtaBerhasil{} kampanye mencapai \path{CONFIRMED} dan \kampanyeOtaRollback{} kampanye mengalami \path{ROLLED_BACK}. Daftar kampanye ditampilkan pada Tabel \ref{tbl:ota} dan alur waktu transisi keadaan divisualisasikan pada Gambar \ref{gbr:ota}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Riwayat kampanye OTA pada periode laporan dari tabel \protect\path{ota_kemajuan}.}
+\label{tbl:ota}
+\IfFileExists{tabel_ota.tex}{\input{tabel_ota}}{Tabel OTA belum dibangkitkan.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{gbr/ota_timeline.pdf}{\includegraphics[width=0.82\textwidth]{gbr/ota_timeline.pdf}}{\fbox{gbr/ota\_timeline.pdf tidak ditemukan}}
+\caption[Diagram waktu kampanye OTA]{Diagram waktu transisi keadaan kampanye OTA. Sumber data: \protect\path{dat/ota_timeline.dat}; skrip: \protect\path{gnuplot/ota_timeline.gp}.}
+\label{gbr:ota}
+\end{figure}
+
+\section{Riwayat Alarm dan Kejadian Keamanan}
+
+Selama periode pengamatan tercatat total \totalAlarm{} catatan alarm (\alarmAktif{} di antaranya masih berstatus aktif saat laporan dibangkitkan). Ringkasan hingga 15 alarm terakhir disajikan pada Tabel \ref{tbl:alarm}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Ringkasan alarm perangkat dan platform pada periode laporan.}
+\label{tbl:alarm}
+\IfFileExists{tabel_alarm.tex}{\input{tabel_alarm}}{Tabel alarm belum dibangkitkan.}
+\end{table}
+
+\section{Keterbatasan, Reproduktibilitas, dan Pengesahan}
+
+Catatan keterbatasan dan keterlacakan laporan otomatis:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Seluruh angka di PDF ini disisipkan melalui makro \path{nilai.tex} dan berkas tabel dinamis hasil \path{tools/bangkit_nilai.py}; tidak ada angka hasil yang diketik langsung pada templat \LaTeX{}.
+  \item Nilai \path{stat.json} bersifat deterministik (tidak memuat cap waktu pembangkitan di dalam isi JSON) sehingga pengulangan \path{jalankan.sh} pada basis data dan rentang UTC yang sama menghasilkan hash SHA-256 yang identik.
+  \item Keterbatasan sistem yang masih berlaku meliputi sesi MQTT non-persisten (\path{clean_session=true}) saat aplikasi platform ditutup, penghitungan pesan \textit{retained} \path{state/online} sebagai duplikat saat langganan ulang, serta belum tersedianya perangkat fisik kedua untuk uji perbandingan antarperangkat (\path{T-STA-03}).
+  \item Arsip dan berkas keluaran bebas dari kredensial MQTT, token API, maupun kunci privat.
+\end{enumerate}
+
+\vspace{0.5cm}
+\begin{table}[H]
+\centering
+\begin{tabularx}{0.92\textwidth}{@{} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\toprule
+Ilham Zain Muttaqin (NRP 2042241003) & Ahmad Fauzi Abdul Razzaq (NRP 2042241017) \\
+\midrule
+\IfFileExists{../dok/ttd/ttd_ilham_zain_muttaqin.png}{\includegraphics[height=1.5cm]{../dok/ttd/ttd_ilham_zain_muttaqin.png}}{\vspace*{1.5cm}} &
+\IfFileExists{../dok/ttd/ttd_ahmad_fauzi_abdul_razzaq.png}{\includegraphics[height=1.5cm]{../dok/ttd/ttd_ahmad_fauzi_abdul_razzaq.png}}{\vspace*{1.5cm}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{ziyatdinov2014uci} A. Ziyatdinov and J. Fonollosa, ``Gas sensor array under flow modulation,'' UCI Machine Learning Repository, DOI: 10.24432/C5BG7G, CC BY 4.0, 2014.
+\bibitem{mqtt5} OASIS Open, ``MQTT Version 5.0 -- OASIS Standard,'' 2019.
+\bibitem{sqlite} SQLite Development Team, ``SQLite Documentation: Write-Ahead Logging and Constraints,'' 2026.
+\bibitem{egui} E. Ernerfeldt and egui contributors, ``egui and eframe: Immediate Mode GUI Library in Rust,'' 2026.
+\end{thebibliography}
 
 \end{document}

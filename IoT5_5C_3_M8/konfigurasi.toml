@@ -15,7 +15,7 @@ berkas = "platform.db"
 alamat = "127.0.0.1:8765"
 
 [alarm]
-luring_tanpa_kabar_s = 90
+luring_tanpa_kabar_s = 10
 skor_rendah = 0.5
 heap_rendah_byte = 20000
 laju_tolak_maks = 0.10

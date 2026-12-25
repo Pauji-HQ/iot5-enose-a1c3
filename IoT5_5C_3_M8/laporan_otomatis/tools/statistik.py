@@ -47,20 +47,30 @@ def main():
         "periode_akhir": raw["periode_akhir"],
         "versi_pembangkit": "platform5c-0.2.0",
         "jumlah_perangkat": raw["jumlah_perangkat"],
+        "jumlah_menit_aktif": raw.get("jumlah_menit_aktif", 0),
         "baris_dipakai": raw["baris_dipakai"],
         "baris_dikecualikan": raw["baris_dikecualikan"],
         "pesan_diterima": diterima,
         "pesan_ditolak": ditolak,
         "pesan_duplikat": duplikat,
         "laju_penolakan_persen": round(laju_tolak, 2),
+        "latensi_min_ms": round(latencies[0], 3) if latencies else 0.0,
+        "latensi_rerata_ms": round(raw.get("latensi_rerata_ms", 0.0), 3),
         "latensi_median_ms": round(percentile(latencies, 0.50), 3),
         "latensi_p95_ms": round(percentile(latencies, 0.95), 3),
         "latensi_maks_ms": round(latencies[-1], 3) if latencies else 0.0,
+        "skor_rerata_persen": round(raw.get("skor_rerata_persen", 0.0), 2),
         "kampanye_ota_berhasil": raw["ota_berhasil"],
         "kampanye_ota_rollback": raw["ota_rollback"],
+        "total_alarm": raw.get("total_alarm", 0),
+        "alarm_aktif": raw.get("alarm_aktif", 0),
+        "total_surat_mati": raw.get("total_surat_mati", ditolak),
+        "kelas_detail": raw.get("kelas_detail", []),
+        "ota_detail": raw.get("ota_detail", []),
+        "alarm_detail": raw.get("alarm_detail", []),
     }
 
-    os.makedirs(os.path.dirname(args.keluar), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.keluar)), exist_ok=True)
     with open(args.keluar, "w", encoding="utf-8") as f:
         json.dump(stat, f, indent=2)
 

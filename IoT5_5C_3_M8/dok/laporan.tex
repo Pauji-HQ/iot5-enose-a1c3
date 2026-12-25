@@ -29,6 +29,8 @@
   columns=fullflexible
 }
 
+\emergencystretch=3em
+\hbadness=10000
 \begin{document}
 
 \begin{titlepage}
@@ -96,7 +98,7 @@ Alur penerimaan data diimplementasikan pada \path{platform/src/validasi.rs} dan 
   \item \textbf{Penguraian topik dan JSON (V1, V5):} Struktur topik harus memenuhi lima segmen \path{iot5/{tenant}/{device_id}/{kategori}/{subtopik}}. Muatan bukan objek JSON sah ditolak sebagai \path{json_tidak_sah}, sedangkan ketidaksesuaian \path{device_id} antara muatan dan topik ditolak sebagai \path{id_tidak_cocok}.
   \item \textbf{Validasi skema deklaratif (V2--V4):} Setiap muatan divalidasi menggunakan crate \texttt{jsonschema} v0.66 terhadap berkas \path{platform/skema/muatan_v1.0.json}. Pelanggaran menghasilkan alasan terstruktur seperti \path{versi_tidak_dikenal}, \path{medan_hilang:<nama>}, \path{tipe_salah:<lokasi>}, atau \path{nilai_tidak_diizinkan:<lokasi>}.
   \item \textbf{Penyimpanan surat mati:} Setiap muatan yang ditolak tidak dibuang diam-diam, melainkan disimpan utuh sebagai \texttt{BLOB} pada tabel \path{surat_mati} lengkap dengan waktu terima (\path{ts_terima}), topik asal, alasan penolakan, dan versi skema yang diharapkan, serta menaikkan kolom \texttt{ditolak} di tabel \path{penghitung_menit}.
-  \item \textbf{Deduplikasi tingkat basis data (V7):} Tabel \texttt{pesan} pada \path{platform/basisdata/skema.sql} mendefinisikan kunci primer komposit \path{PRIMARY KEY (device_id, msg_id)}. Saat pesan QoS 1 dikirim ulang dengan \path{msg_id} identik, pelanggaran batasan keunikan (\texttt{ConstraintViolation}) ditangkap oleh transaksi SQLite untuk membatalkan penyisipan ganda dan menaikkan penghitung \texttt{duplikat}.
+  \item \textbf{Deduplikasi tingkat basis data (V7):} Tabel \texttt{pesan} pada \path{platform/basisdata/skema.sql} mendefinisikan kunci primer komposit \texttt{PRIMARY KEY (device\_id, msg\_id)}. Saat pesan QoS 1 dikirim ulang dengan \path{msg_id} identik, pelanggaran batasan keunikan (\texttt{ConstraintViolation}) ditangkap oleh transaksi SQLite untuk membatalkan penyisipan ganda dan menaikkan penghitung \texttt{duplikat}.
   \item \textbf{Penandaan integritas dan penyaringan \texttt{synthetic} (V8):} Medan \path{schema_version}, \texttt{mode}, dan \texttt{synthetic} disimpan apa adanya di seluruh tabel telemetri dan kejadian. Nilai di luar rentang wajar (misalnya ketidakcocokan \path{label_idx} atau latensi $> 1.000.000$ $\mu$s) tetap disimpan tetapi ditandai pada kolom \texttt{penanda} agar dapat disaring oleh kueri laporan akhir.
 \end{enumerate}
 
@@ -136,8 +138,10 @@ Skrip \path{laporan_otomatis/jalankan.sh} mengeksekusi keseluruhan rantai lapora
   \item \path{tools/statistik.py} menghitung statistik ringkas (tanpa menyertakan cap waktu pembangkitan di dalamnya agar hash tetap stabil) ke \path{hasil/stat.json} beserta berkas \path{hasil/stat.json.sha256}.
   \item \texttt{gnuplot} merender setiap berkas \path{gnuplot/*.gp} menjadi grafik vektor PDF di \path{gbr/*.pdf}.
   \item \path{tools/bangkit_nilai.py} menyandikan karakter khusus \LaTeX{} dalam satu lintasan dan mengekspor makro \texttt{\textbackslash newcommand} ke \path{nilai.tex}.
-  \item \texttt{pdflatex} dikompilasi dua kali dalam direktori sementara \texttt{mktemp -d} dengan opsi \texttt{-no-shell-escape} dan batas waktu \texttt{timeout 120}, lalu menyalin keluaran menjadi \path{hasil/laporan_YYYYMMDD.pdf} beserta hash SHA-256-nya.
+  \item \texttt{pdflatex} dikompilasi dua kali di direktori kerja \texttt{mktemp -d} (opsi \texttt{-no-}\allowbreak\texttt{shell-}\allowbreak\texttt{escape}, batas waktu \texttt{timeout 120}), lalu menyalin keluaran menjadi \path{hasil/laporan_YYYYMMDD.pdf} beserta hash SHA-256-nya.
 \end{enumerate}
+
+Sebagai penambahan fitur setelah integrasi utama selesai, GUI kini dilengkapi tab \textbf{Laporan Otomatis} (\path{platform/src/main.rs}) agar seluruh proses pelaporan dapat dijalankan langsung tanpa membuka terminal. Saat tombol \textbf{Buat Laporan PDF (.sh)} ditekan, aplikasi mengeksekusi \texttt{PRAGMA wal\_checkpoint(PASSIVE);} pada \path{SQLite}, menjalankan \path{jalankan.sh} secara asinkron di latar belakang (menghasilkan \path{hasil/laporan_YYYYMMDD.pdf} lengkap beserta \path{stat.json}, grafik \texttt{gnuplot}, dan berkas \path{.sha256}), serta sekaligus mengompilasi laporan akhir \path{dok/laporan.tex} menjadi \path{dok/laporan.pdf} dengan opsi \texttt{-no-shell-escape}. Antarmuka juga menyediakan tombol \textbf{Semua Data (DB)} untuk membaca rentang \texttt{MIN(ts\_terima)}--\texttt{MAX(ts\_terima)} secara otomatis, opsi penyalinan grafik terbaru ke \path{dok/}, log eksekusi langsung, serta tombol cepat \textbf{Buka PDF Otomatis} dan \textbf{Buka Laporan Akhir (dok)}. Bukti tampilan fitur penambahan ini disajikan pada Lampiran \ref{lamp:visual} (Gambar \ref{gbr:tambahan_otomasi}).
 
 \section{Hasil dan Pembahasan}
 
@@ -223,7 +227,7 @@ Pengujian mandiri Kelas 5C (\path{T-ING-01} sampai \path{T-SEC-04}) dijalankan t
 \begin{itemize}[leftmargin=1.5em]
   \item \textbf{Validasi skema (\path{T-ING-01} s.d. \path{T-ING-05}):} Kelima kasus muatan cacat berhasil ditolak dan tersimpan utuh di tabel \path{surat_mati} dengan alasan \path{json_tidak_sah}, \path{versi_tidak_dikenal}, \path{medan_hilang:msg_id}, \path{id_tidak_cocok}, dan \path{terlalu_besar} (\path{hasil/surat_mati_contoh.csv}).
   \item \textbf{Deduplikasi QoS 1 (\path{T-MQTT-04}):} Dari 15 pengiriman masuk (10 unik dan 5 pengiriman ulang dengan \path{msg_id} sama), basis data tepat menyimpan 10 baris pada tabel \texttt{pesan} dan \path{telemetri_inferensi} dengan penghitung \texttt{duplikat = 5} (\path{hasil/bukti_dedup.log}).
-  \item \textbf{Keamanan templat dan kredensial (\path{T-SEC-01}, \path{T-SEC-02}, \path{T-SEC-04}):} Muatan uji berisi karakter \texttt{\& \textbackslash{} \% \$ \_ \# \{ \}} serta pola perintah \texttt{\$(whoami)}, \texttt{\$(touch PWNED\_1)}, dan \texttt{\textbackslash{}write18\{echo PWNED\}} berhasil disandikan menjadi teks aman oleh \path{bangkit_nilai.py}, dikompilasi oleh \texttt{pdflatex -no-shell-escape} dengan 0 error, tanpa eksekusi perintah shell. Pemindaian berkas kerja dan riwayat \textit{git commit} mencatat 0 temuan kredensial (\path{hasil/bukti_keamanan.log}).
+  \item \textbf{Keamanan templat dan kredensial (\path{T-SEC-01}, \path{T-SEC-02}, \path{T-SEC-04}):} Muatan uji berisi karakter \texttt{\& \textbackslash{} \% \$ \_ \# \{ \}} serta pola perintah \texttt{\$(whoami)}, \texttt{\$(touch PWNED\_1)}, dan \texttt{\textbackslash{}write18}\allowbreak\texttt{\{echo PWNED\}} berhasil disandikan menjadi teks aman oleh \path{bangkit_nilai.py}, dikompilasi oleh \texttt{pdflatex -no-shell-escape} dengan 0 error, tanpa eksekusi perintah shell. Pemindaian berkas kerja dan riwayat \textit{git commit} mencatat 0 temuan kredensial (\path{hasil/bukti_keamanan.log}).
   \item \textbf{Reproduktibilitas (\path{T-REP-02}):} Dua eksekusi berurutan \path{jalankan.sh} pada periode \texttt{2026-12-17 .. 2026-12-18} menghasilkan hash SHA-256 \path{stat.json} yang identik: \path{d8aa3abcdd13175f22438edb6ef67bfdd6619584ad7dbf66238a249ae784d721} (\path{hasil/bukti_reprod.log}).
 \end{itemize}
 
@@ -283,7 +287,7 @@ Dilaksanakan pada Jumat, 18 Desember 2026 pukul $\pm 04.45$--$05.00$ WIB (pesan 
   \item \textbf{Penyelesaian perbedaan tafsir:} Ditetapkan \path{telemetry/inference} menggunakan QoS 1 dan pemisahan akun kredensial (\path{hardware_side} untuk 5A, \path{software_side} untuk 5C). Status: \textbf{LULUS}.
 \end{itemize}
 
-\subsection{I2 -- Telemetri Kontinu $\geq$ 30 Menit}
+\subsection{I2 -- Telemetri Kontinu \texorpdfstring{$\geq$}{>=} 30 Menit}
 
 Dilaksanakan pada Jumat, 18 Desember 2026 pukul 04.58--05.33 WIB ($\pm 35$ menit, jam laptop 5A; jam laptop 5C lebih cepat $\pm 3$ menit) dengan firmware 1.0.1 slot A mode \texttt{replay}.
 
@@ -416,7 +420,7 @@ I6 & Ketahanan: putus jaringan, henti platform, cabut USB papan & \path{kontrak/
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{gbr_bukti/I3_ota_5C_confirmed.png}
-\caption{Tampilan tab Server OTA saat kampanye pembaruan ke versi 1.0.1 mencapai status \protect\path{CONFIRMED} (I3).}
+\caption[Tampilan tab Server OTA saat status CONFIRMED (I3)]{Tampilan tab Server OTA saat kampanye pembaruan ke versi 1.0.1 mencapai status \protect\path{CONFIRMED} (I3).}
 \end{figure}
 
 \begin{figure}[H]
@@ -441,6 +445,13 @@ I6 & Ketahanan: putus jaringan, henti platform, cabut USB papan & \path{kontrak/
 \centering
 \includegraphics[width=0.92\textwidth]{gbr_bukti/I6_dasbor_5C_papan_dicabut.jpg}
 \caption{Dasbor mendeteksi keadaan \textbf{Hilang Kontak} serta alarm aktif saat daya papan dicabut paksa (I6).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{gbr_bukti/Tambahan_Otomasi_laporan.png}
+\caption{Penambahan fitur tab \textbf{Laporan Otomatis} pada GUI E-Nose Platform 5C untuk menjalankan \protect\path{jalankan.sh} dan kompilasi otomatis \protect\path{dok/laporan.pdf}.}
+\label{gbr:tambahan_otomasi}
 \end{figure}
 
 \end{document}
